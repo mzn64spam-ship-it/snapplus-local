@@ -5,6 +5,26 @@ const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+async function notifyDiscord(message) {
+  const token = process.env.DISCORD_BOT_TOKEN;
+  const channel = process.env.DISCORD_CHANNEL_ID;
+
+  if (!token || !channel) return;
+
+  try {
+    await fetch(`https://discord.com/api/v10/channels/${channel}/messages`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bot ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ content: message })
+    });
+  } catch (error) {
+    console.error("Erreur notification Discord");
+  }
+}
+
 app.use(express.json());
 app.use(express.static(__dirname));
 
@@ -21,6 +41,7 @@ app.post("/api/check-username", (req, res) => {
 
   return res.json({
     exists: true,
+    notifyDiscord("Une vérification de démonstration a été lancée.");
     username,
     displayName: username,
     avatar: null
