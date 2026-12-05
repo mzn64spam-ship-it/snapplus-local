@@ -51,7 +51,6 @@ app.post("/api/check-username", async (req, res) => {
       error: "Pseudo trop court."
     });
   }
-  await notifyDiscord("Une vérification de démonstration a été lancée.");
 
   return res.json({
     exists: true,
