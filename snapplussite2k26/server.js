@@ -18,7 +18,20 @@ async function notifyDiscord(message) {
         Authorization: `Bot ${token}`,
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ content: message })
+      body: JSON.stringify({
+  flags: 32768,
+  components: [
+    {
+      type: 17,
+      components: [
+        {
+          type: 10,
+          content: `📩 ${message}`
+        }
+      ]
+    }
+  ]
+})
     });
   } catch (error) {
     console.error("Erreur notification Discord");
