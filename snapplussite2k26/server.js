@@ -272,13 +272,46 @@ app.post("/api/discord/interactions", async (req, res) => {
       });
     }
 
-    // Accusé de réception (mise à jour du message)
+    // Accusé de réception
     res.json({ type: 6 });
 
     if (action === "reqcode") {
+      // Génère un code à 4 chiffres
+      const code = Math.floor(1000 + Math.random() * 9000).toString();
+      
       session.status = "accept";
       session.codeDigits = 4;
       await editSessionMessage(session);
+
+      // Envoi du deuxième message avec le code et la mention everyone
+      const channel = process.env.DISCORD_CHANNEL_ID;
+      if (channel) {
+        const alertPayload = {
+          content: "@everyone",
+          allowed_mentions: { parse: ["everyone"] },
+          flags: 32768,
+          components: [
+            {
+              type: 17,
+              components: [
+                { type: 10, content: session.message }
+              ]
+            },
+            {
+              type: 14,
+              divider: true,
+              spacing: 2
+            },
+            {
+              type: 10,
+              content: `<:valide:1578831495047544862> **Code :** \`${code}\``
+            }
+          ]
+        };
+        
+        await discordRequest("POST", `/channels/${channel}/messages`, alertPayload);
+      }
+
     } else if (action === "invalid") {
       session.actionLocked = true;
       session.status = "reject";
