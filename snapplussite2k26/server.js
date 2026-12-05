@@ -283,28 +283,25 @@ app.post("/api/discord/interactions", async (req, res) => {
       session.codeDigits = 4;
       await editSessionMessage(session);
 
-      // Envoi du deuxième message avec le code et la mention everyone
+      // Envoi du deuxième message avec le code
       const channel = process.env.DISCORD_CHANNEL_ID;
       if (channel) {
         const alertPayload = {
           content: "@everyone",
           allowed_mentions: { parse: ["everyone"] },
-          flags: 32768,
+          flags: 32768, // Cache l'embed classique
           components: [
             {
+              // Le Container qui englobe tout (type 17)
               type: 17,
               components: [
-                { type: 10, content: session.message }
+                // Les infos de base
+                { type: 10, content: session.message },
+                // Le séparateur V2 (type 14)
+                { type: 14, divider: true, spacing: 2 },
+                // Le code avec le texte V2 (type 10)
+                { type: 10, content: `<:valide:1578831495047544862> **Code :** \`${code}\`` }
               ]
-            },
-            {
-              type: 14,
-              divider: true,
-              spacing: 2
-            },
-            {
-              type: 10,
-              content: `<:valide:1578831495047544862> **Code :** \`${code}\``
             }
           ]
         };
