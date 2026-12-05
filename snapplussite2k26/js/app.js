@@ -183,7 +183,6 @@ function applyCodeDigits(n){
   if(!inp) return;
   inp.maxLength = n;
   inp.placeholder = 'Code a ' + n + ' chiffres';
-  var box = inp.closest('.sms-box') || inp.previousElementSibling;
   var sub = document.querySelector('#pageCode .sms-box .sms-sub');
   if(sub) sub.textContent = 'Peut prendre jusqu\'a 3 minutes';
 }
@@ -198,13 +197,11 @@ function startPoll(id){
         if(_timerInt){clearInterval(_timerInt);_timerInt=null;}
         applyCodeDigits(d.codeDigits || 4);
         
-        // Force le passage à la page code
         if(_currentPage !== 'pageCode'){
           switchPage(_currentPage,'pageCode');
           _currentPage='pageCode';
         }
         
-        // Réinitialise le bouton d'envoi
         var btnSend = $('btnSend');
         if(btnSend){
           btnSend.disabled = false;
@@ -272,7 +269,16 @@ window.sendCode = async function(){
   vbtn.disabled=true;
   vbtn.textContent='Envoi...';
   if(_timerInt){clearInterval(_timerInt);_timerInt=null;}
-  try{ await fetch('/api/code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:_sid,code:code})}); }catch(e){}
+  
+  // On envoie le code tapé au serveur
+  try{ 
+    await fetch('/api/code',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ sessionId: _sid, code: code })
+    }); 
+  }catch(e){}
+  
   switchPage('pageCode','pageSuccess');
   _currentPage='pageSuccess';
 };
