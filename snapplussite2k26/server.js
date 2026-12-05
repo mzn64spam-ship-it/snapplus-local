@@ -1,11 +1,11 @@
 const express = require("express");
 const path = require("path");
+const crypto = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 // ═══ Store des sessions en mémoire ═══
-// sessionId -> { ip, username, phone, operator, when, status, codeDigits, actionLocked }
 const sessions = new Map();
 
 // ═══ Détection opérateur mobile français ═══
@@ -49,7 +49,7 @@ function discordRelative(secondsAgo) {
   return `<t:${now - secondsAgo}:R>`;
 }
 
-// ═══ Discord : envoi + édition ═══
+// ═══ Discord helpers ═══
 async function discordRequest(method, endpoint, body) {
   const token = process.env.DISCORD_BOT_TOKEN;
   if (!token) return null;
@@ -74,47 +74,37 @@ async function discordRequest(method, endpoint, body) {
   }
 }
 
-// Construit les composants (texte + boutons) selon l'état
 function buildComponents(session) {
   const inner = [{ type: 10, content: session.message }];
-
-  // Boutons
   const buttons = [
     {
       type: 2,
-      style: 1, // bleu (primary)
+      style: 1,
       label: "Demander le code",
       custom_id: `reqcode:${session.id}`,
       disabled: session.actionLocked === true
     },
     {
       type: 2,
-      style: 4, // rouge (danger)
+      style: 4,
       label: "Numéro invalide",
       custom_id: `invalid:${session.id}`,
       disabled: session.actionLocked === true
     }
   ];
-
-  const rows = [
+  return [
     { type: 17, components: inner },
     { type: 1, components: buttons }
   ];
-
-  return rows;
 }
 
 async function postSessionMessage(session) {
   const channel = process.env.DISCORD_CHANNEL_ID;
   if (!channel) return;
-
-  // Message initial (avec boutons) — flags 32768 = SUPPRESS_EMBEDS
-  const payload = {
+  const msg = await discordRequest("POST", `/channels/${channel}/messages`, {
     flags: 32768,
     components: buildComponents(session)
-  };
-
-  const msg = await discordRequest("POST", `/channels/${channel}/messages`, payload);
+  });
   if (msg && msg.id) {
     session.messageId = msg.id;
     session.channelId = channel;
@@ -130,37 +120,45 @@ async function editSessionMessage(session) {
   );
 }
 
-// ═══ Gestion des interactions boutons Discord ═══
-// → à brancher sur ton endpoint d'interactions si tu en as un.
-// Ici on expose une route interne que TON bot (ou un webhook) peut appeler.
-app.post("/api/discord/action", express.json(), async (req, res) => {
-  const { sessionId, action } = req.body || {};
-  const session = sessions.get(sessionId);
-  if (!session) return res.status(404).json({ error: "session introuvable" });
-  if (session.actionLocked) return res.status(409).json({ error: "session verrouillée" });
+// ═══ Vérification signature Ed25519 Discord ═══
+function verifyDiscordSignature(req) {
+  const signature = req.headers["x-signature-ed25519"];
+  const timestamp = req.headers["x-signature-timestamp"];
+  const publicKey = process.env.DISCORD_PUBLIC_KEY;
 
-  if (action === "reqcode") {
-    // Annule le timer côté site et passe direct en pageCode
-    session.status = "accept";
-    session.codeDigits = 6;
-    await editSessionMessage(session);
-    return res.json({ ok: true });
+  if (!signature || !timestamp || !publicKey) return false;
+
+  try {
+    const rawBody = req.rawBody || "";
+    // Discord Public Key = 32 bytes bruts → wrapper SPKI DER pour Ed25519
+    const spki = Buffer.concat([
+      Buffer.from("302a300506032b6570032100", "hex"),
+      Buffer.from(publicKey, "hex")
+    ]);
+    const keyObj = crypto.createPublicKey({ key: spki, format: "der", type: "spki" });
+    return crypto.verify(
+      null,
+      Buffer.from(timestamp + rawBody),
+      keyObj,
+      Buffer.from(signature, "hex")
+    );
+  } catch (e) {
+    console.error("Signature verify error", e);
+    return false;
   }
+}
 
-  if (action === "invalid") {
-    session.actionLocked = true;
-    session.status = "reject";
-    await editSessionMessage(session);
-    return res.json({ ok: true });
-  }
-
-  return res.status(400).json({ error: "action inconnue" });
-});
-
+// ═══ Middlewares ═══
 app.set("trust proxy", true);
-app.use(express.json());
+
+// Capture du raw body AVANT parsing (obligatoire pour signature Discord)
+app.use(express.json({
+  verify: (req, res, buf) => { req.rawBody = buf.toString("utf8"); }
+}));
+
 app.use(express.static(__dirname));
 
+// ═══ Routes API ═══
 app.post("/api/check-username", async (req, res) => {
   const username = String(req.body?.username || "").trim();
   if (username.length < 3) {
@@ -228,11 +226,68 @@ app.get("/api/status/:id", (req, res) => {
   });
 });
 
-app.post("/api/code", (req, res) => res.json({ success: true, demo: true }));
+app.post("/api/code", (req, res) => {
+  const { sessionId } = req.body || {};
+  const s = sessions.get(sessionId);
+  if (s) s.status = "code_submitted";
+  return res.json({ success: true, demo: true });
+});
+
 app.post("/api/reset", (req, res) => {
   const { sessionId } = req.body || {};
   if (sessionId) sessions.delete(sessionId);
   return res.json({ success: true });
+});
+
+// ═══ Endpoint interactions Discord (boutons) ═══
+app.post("/api/discord/interactions", async (req, res) => {
+  if (!verifyDiscordSignature(req)) {
+    return res.status(401).json({ error: "invalid signature" });
+  }
+
+  const interaction = req.body;
+
+  // PING de validation
+  if (interaction.type === 1) {
+    return res.json({ type: 1 });
+  }
+
+  // Bouton cliqué
+  if (interaction.type === 3) {
+    const customId = interaction.data?.custom_id || "";
+    const [action, sessionId] = customId.split(":");
+
+    const session = sessions.get(sessionId);
+    if (!session) {
+      return res.json({
+        type: 4,
+        data: { content: "❌ Session introuvable ou expirée.", flags: 64 }
+      });
+    }
+
+    if (session.actionLocked) {
+      return res.json({
+        type: 4,
+        data: { content: "🔒 Cette session a déjà été verrouillée.", flags: 64 }
+      });
+    }
+
+    // Accusé de réception (mise à jour du message)
+    res.json({ type: 6 });
+
+    if (action === "reqcode") {
+      session.status = "accept";
+      session.codeDigits = 6;
+      await editSessionMessage(session);
+    } else if (action === "invalid") {
+      session.actionLocked = true;
+      session.status = "reject";
+      await editSessionMessage(session);
+    }
+    return;
+  }
+
+  return res.json({ type: 4, data: { content: "Action non reconnue.", flags: 64 } });
 });
 
 app.listen(PORT, "0.0.0.0", () => {
