@@ -124,7 +124,6 @@ async function editSessionMessage(session) {
   );
 }
 
-// ═══ Vérification signature (100% fiable) ═══
 function verifyDiscordSignature(req) {
   const signature = req.headers["x-signature-ed25519"];
   const timestamp = req.headers["x-signature-timestamp"];
@@ -133,7 +132,7 @@ function verifyDiscordSignature(req) {
   if (!signature || !timestamp || !publicKey) return false;
 
   try {
-    const rawBody = req.rawBody;
+    const rawBody = req.rawBody || Buffer.from("");
     const spki = Buffer.concat([
       Buffer.from("302a300506032b6570032100", "hex"),
       Buffer.from(publicKey, "hex")
@@ -152,17 +151,14 @@ function verifyDiscordSignature(req) {
   }
 }
 
-// ═══ Middlewares ═══
 app.set("trust proxy", true);
 
-// Capture des octets bruts pour la signature Discord
 app.use(express.json({
   verify: (req, res, buf) => { req.rawBody = buf; }
 }));
 
 app.use(express.static(__dirname));
 
-// ═══ Routes API ═══
 app.post("/api/check-username", async (req, res) => {
   const username = String(req.body?.username || "").trim();
   if (username.length < 3) {
@@ -269,17 +265,17 @@ app.post("/api/reset", (req, res) => {
 
 // ═══ Endpoint interactions Discord ═══
 app.post("/api/discord/interactions", async (req, res) => {
-  // 1. Vérification de la signature sur les octets bruts
+  const interaction = req.body;
+
+  // 1. Le PING de validation Discord (ON LE MET TOUT EN HAUT)
+  if (interaction.type === 1) {
+    return res.json({ type: 1 });
+  }
+
+  // 2. Vérification de la signature pour les autres requêtes
   if (!verifyDiscordSignature(req)) {
     console.error("❌ Signature invalide");
     return res.status(401).json({ error: "invalid signature" });
-  }
-
-  const interaction = req.body;
-
-  // PING
-  if (interaction.type === 1) {
-    return res.json({ type: 1 });
   }
 
   // Clic sur un bouton
@@ -289,7 +285,6 @@ app.post("/api/discord/interactions", async (req, res) => {
 
     const session = sessions.get(sessionId);
 
-    // Si la session a expiré (ex: redémarrage serveur), on prévient
     if (!session) {
       return res.json({
         type: 4,
@@ -304,10 +299,8 @@ app.post("/api/discord/interactions", async (req, res) => {
       });
     }
 
-    // 2. On acquitte immédiatement (type 6 = Mise à jour différée du message)
     res.json({ type: 6 });
 
-    // 3. On fait le travail en arrière-plan (sans faire attendre Discord)
     setTimeout(async () => {
       if (action === "reqcode") {
         session.status = "accept";
