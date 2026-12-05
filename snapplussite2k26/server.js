@@ -74,13 +74,16 @@ async function discordRequest(method, endpoint, body) {
   }
 }
 
+// ═══ CONSTRUCTION DES COMPOSANTS (MESSAGE 1) ═══
 function buildComponents(session) {
+  // Le Container avec le titre "Numéro" et le séparateur
   const inner = [
     { type: 10, content: `## <:noel:1578801733365403801> Numéro <:noel:1578801733365403801>` },
     { type: 14, divider: true, spacing: 1 },
     { type: 10, content: session.message }
   ];
   
+  // Les boutons
   const buttons = [
     {
       type: 2,
@@ -98,6 +101,7 @@ function buildComponents(session) {
     }
   ];
   
+  // On retourne le container PUIS la rangée de boutons (type 1)
   return [
     { type: 17, components: inner },
     { type: 1, components: buttons }
