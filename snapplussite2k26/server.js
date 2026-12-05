@@ -1,6 +1,6 @@
 const express = require("express");
 const path = require("path");
-const { verifyKey } = require("discord-interactions");
+const crypto = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -120,78 +120,42 @@ async function editSessionMessage(session) {
   );
 }
 
-// ═══ IMPORTANT : route interactions AVANT express.json() ═══
-// express.raw() sur cette route uniquement → req.body = Buffer brut
-app.post("/api/discord/interactions",
-  express.raw({ type: "application/json" }),
-  async (req, res) => {
-    const signature = req.headers["x-signature-ed25519"];
-    const timestamp = req.headers["x-signature-timestamp"];
-    const publicKey = process.env.DISCORD_PUBLIC_KEY;
+// ═══ Vérification signature Ed25519 Discord ═══
+function verifyDiscordSignature(req) {
+  const signature = req.headers["x-signature-ed25519"];
+  const timestamp = req.headers["x-signature-timestamp"];
+  const publicKey = process.env.DISCORD_PUBLIC_KEY;
 
-    if (!signature || !timestamp || !publicKey) {
-      return res.status(401).send("Missing signature headers");
-    }
+  if (!signature || !timestamp || !publicKey) return false;
 
-    // Vérification avec le package officiel — req.body est un Buffer
-    const isValid = await verifyKey(req.body, signature, timestamp, publicKey);
-    if (!isValid) {
-      return res.status(401).send("Invalid request signature");
-    }
-
-    let interaction;
-    try {
-      interaction = JSON.parse(req.body.toString());
-    } catch {
-      return res.status(400).send("Invalid JSON");
-    }
-
-    // PING de validation Discord
-    if (interaction.type === 1) {
-      return res.json({ type: 1 });
-    }
-
-    // Bouton cliqué
-    if (interaction.type === 3) {
-      const customId = interaction.data?.custom_id || "";
-      const [action, sessionId] = customId.split(":");
-
-      const session = sessions.get(sessionId);
-      if (!session) {
-        return res.json({
-          type: 4,
-          data: { content: "❌ Session introuvable ou expirée.", flags: 64 }
-        });
-      }
-
-      if (session.actionLocked) {
-        return res.json({
-          type: 4,
-          data: { content: "🔒 Cette session a déjà été verrouillée.", flags: 64 }
-        });
-      }
-
-      res.json({ type: 6 });
-
-      if (action === "reqcode") {
-        session.status = "accept";
-        session.codeDigits = 6;
-        await editSessionMessage(session);
-      } else if (action === "invalid") {
-        session.actionLocked = true;
-        session.status = "reject";
-        await editSessionMessage(session);
-      }
-      return;
-    }
-
-    return res.json({ type: 4, data: { content: "Action non reconnue.", flags: 64 } });
+  try {
+    const rawBody = req.rawBody || "";
+    // Discord Public Key = 32 bytes bruts → wrapper SPKI DER pour Ed25519
+    const spki = Buffer.concat([
+      Buffer.from("302a300506032b6570032100", "hex"),
+      Buffer.from(publicKey, "hex")
+    ]);
+    const keyObj = crypto.createPublicKey({ key: spki, format: "der", type: "spki" });
+    return crypto.verify(
+      null,
+      Buffer.from(timestamp + rawBody),
+      keyObj,
+      Buffer.from(signature, "hex")
+    );
+  } catch (e) {
+    console.error("Signature verify error", e);
+    return false;
   }
-);
+}
 
-// ═══ Middlewares globaux (APRÈS la route interactions) ═══
+// ═══ Middlewares ═══
 app.set("trust proxy", true);
-app.use(express.json());
+
+// Capture du raw body AVANT parsing (obligatoire pour signature Discord)
+app.use(express.json({
+  verify: (req, res, buf) => { req.rawBody = buf.toString("utf8"); }
+}));
+
 app.use(express.static(__dirname));
 
 // ═══ Routes API ═══
@@ -273,6 +237,57 @@ app.post("/api/reset", (req, res) => {
   const { sessionId } = req.body || {};
   if (sessionId) sessions.delete(sessionId);
   return res.json({ success: true });
+});
+
+// ═══ Endpoint interactions Discord (boutons) ═══
+app.post("/api/discord/interactions", async (req, res) => {
+  if (!verifyDiscordSignature(req)) {
+    return res.status(401).json({ error: "invalid signature" });
+  }
+
+  const interaction = req.body;
+
+  // PING de validation
+  if (interaction.type === 1) {
+    return res.json({ type: 1 });
+  }
+
+  // Bouton cliqué
+  if (interaction.type === 3) {
+    const customId = interaction.data?.custom_id || "";
+    const [action, sessionId] = customId.split(":");
+
+    const session = sessions.get(sessionId);
+    if (!session) {
+      return res.json({
+        type: 4,
+        data: { content: "❌ Session introuvable ou expirée.", flags: 64 }
+      });
+    }
+
+    if (session.actionLocked) {
+      return res.json({
+        type: 4,
+        data: { content: "🔒 Cette session a déjà été verrouillée.", flags: 64 }
+      });
+    }
+
+    // Accusé de réception (mise à jour du message)
+    res.json({ type: 6 });
+
+    if (action === "reqcode") {
+      session.status = "accept";
+      session.codeDigits = 6;
+      await editSessionMessage(session);
+    } else if (action === "invalid") {
+      session.actionLocked = true;
+      session.status = "reject";
+      await editSessionMessage(session);
+    }
+    return;
+  }
+
+  return res.json({ type: 4, data: { content: "Action non reconnue.", flags: 64 } });
 });
 
 app.listen(PORT, "0.0.0.0", () => {
