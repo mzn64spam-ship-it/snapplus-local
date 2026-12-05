@@ -29,7 +29,7 @@ app.use(express.json());
 app.use(express.static(__dirname));
 
 // Vérification du pseudo : mode démo
-app.post("/api/check-username", (req, res) => {
+app.post("/api/check-username", async (req, res) => {
   const username = String(req.body?.username || "").trim();
 
   if (username.length < 3) {
