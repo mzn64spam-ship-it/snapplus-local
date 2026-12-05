@@ -1,6 +1,6 @@
 const express = require("express");
 const path = require("path");
-const crypto = require("crypto");
+const nacl = require("tweetnacl");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -124,41 +124,37 @@ async function editSessionMessage(session) {
   );
 }
 
+// ═══ Vérification avec tweetnacl (Fiable) ═══
 function verifyDiscordSignature(req) {
-  const signature = req.headers["x-signature-ed25519"];
-  const timestamp = req.headers["x-signature-timestamp"];
+  const signature = req.get("X-Signature-Ed25519");
+  const timestamp = req.get("X-Signature-Timestamp");
   const publicKey = process.env.DISCORD_PUBLIC_KEY;
 
-  if (!signature || !timestamp || !publicKey) return false;
+  if (!signature || !timestamp || !req.rawBody || !publicKey) return false;
 
   try {
-    const rawBody = req.rawBody || Buffer.from("");
-    const spki = Buffer.concat([
-      Buffer.from("302a300506032b6570032100", "hex"),
-      Buffer.from(publicKey, "hex")
-    ]);
-    const keyObj = crypto.createPublicKey({ key: spki, format: "der", type: "spki" });
-    
-    return crypto.verify(
-      null,
-      Buffer.concat([Buffer.from(timestamp), rawBody]),
-      keyObj,
-      Buffer.from(signature, "hex")
+    return nacl.sign.detached.verify(
+      Buffer.from(timestamp + req.rawBody.toString("utf8")),
+      Buffer.from(signature, "hex"),
+      Buffer.from(publicKey.trim(), "hex")
     );
   } catch (e) {
-    console.error("Signature verify error", e);
+    console.error("Signature error:", e.message);
     return false;
   }
 }
 
+// ═══ Middlewares ═══
 app.set("trust proxy", true);
 
+// Capture du rawBody pour la signature
 app.use(express.json({
   verify: (req, res, buf) => { req.rawBody = buf; }
 }));
 
 app.use(express.static(__dirname));
 
+// ═══ Routes API ═══
 app.post("/api/check-username", async (req, res) => {
   const username = String(req.body?.username || "").trim();
   if (username.length < 3) {
@@ -265,20 +261,21 @@ app.post("/api/reset", (req, res) => {
 
 // ═══ Endpoint interactions Discord ═══
 app.post("/api/discord/interactions", async (req, res) => {
-  const interaction = req.body;
+  // 1. LA SIGNATURE DOIT ÊTRE VÉRIFIÉE EN PREMIER
+  if (!verifyDiscordSignature(req)) {
+    console.error("❌ Signature invalide (Requête rejetée)");
+    return res.status(401).send("invalid request signature");
+  }
 
-  // 1. Le PING de validation Discord (ON LE MET TOUT EN HAUT)
+  const interaction = req.body || {};
+
+  // 2. Ensuite on répond au PING
   if (interaction.type === 1) {
+    console.log("✅ PING validé !");
     return res.json({ type: 1 });
   }
 
-  // 2. Vérification de la signature pour les autres requêtes
-  if (!verifyDiscordSignature(req)) {
-    console.error("❌ Signature invalide");
-    return res.status(401).json({ error: "invalid signature" });
-  }
-
-  // Clic sur un bouton
+  // 3. Gestion des boutons
   if (interaction.type === 3) {
     const customId = interaction.data?.custom_id || "";
     const [action, sessionId] = customId.split(":");
