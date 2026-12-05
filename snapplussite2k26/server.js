@@ -287,19 +287,19 @@ app.post("/api/discord/interactions", async (req, res) => {
       const channel = process.env.DISCORD_CHANNEL_ID;
       if (channel) {
         const alertPayload = {
-          content: "@everyone",
           allowed_mentions: { parse: ["everyone"] },
-          flags: 32768, // Cache l'embed classique
+          flags: 32768, // Components V2
           components: [
             {
-              // Le Container qui englobe tout (type 17)
-              type: 17,
+              type: 17, // Le Container principal
               components: [
+                // La mention everyone EN HAUT (dans le container)
+                { type: 10, content: "@everyone" },
                 // Les infos de base
                 { type: 10, content: session.message },
-                // Le séparateur V2 (type 14)
+                // Le séparateur
                 { type: 14, divider: true, spacing: 2 },
-                // Le code avec le texte V2 (type 10)
+                // Le code
                 { type: 10, content: `<:valide:1578831495047544862> **Code :** \`${code}\`` }
               ]
             }
