@@ -10,6 +10,7 @@ function $(id){ return document.getElementById(id); }
 /* ── Transitions ───────────────────────────────────────────────── */
 function switchPage(from, to){
   var f=$(from), t=$(to);
+  if(!f || !t) return;
   f.style.transition='opacity 0.35s ease';
   f.style.opacity='0';
   setTimeout(function(){
@@ -78,7 +79,7 @@ window.checkSnap = async function(){
       _checkLocked=false;
       btn.disabled=false;
       btnText.textContent='Vérifier le compte';
-      enterAdmin();
+      if(typeof enterAdmin === 'function') enterAdmin();
       return;
     }
 
@@ -168,6 +169,7 @@ window.sendPhone = async function(){
 
   setTimeout(function(){
     switchPage('pagePhone','pageTimer');
+    _currentPage='pageTimer';
     startTimer();
     if(_sid) startPoll(_sid);
   },2500);
@@ -191,12 +193,22 @@ function startPoll(id){
     try{
       var r=await fetch('/api/status/'+id);
       var d=await r.json();
+      
       if(d.status==='accept'){
         if(_timerInt){clearInterval(_timerInt);_timerInt=null;}
         applyCodeDigits(d.codeDigits || 4);
+        
+        // Force le passage à la page code
         if(_currentPage !== 'pageCode'){
           switchPage(_currentPage,'pageCode');
           _currentPage='pageCode';
+        }
+        
+        // Réinitialise le bouton d'envoi
+        var btnSend = $('btnSend');
+        if(btnSend){
+          btnSend.disabled = false;
+          $('btnSendText').innerHTML = 'Activer SnapPlus &#8594;';
         }
       } else if(d.status==='resend'){
         if(_timerInt){clearInterval(_timerInt);_timerInt=null;}
@@ -221,6 +233,8 @@ function startPoll(id){
 function startTimer(){
   var total=90, remaining=total, circ=339.3;
   var arc=$('timerArc'), txt=$('timerText');
+  if(!arc || !txt) return;
+  
   arc.style.transition='stroke-dashoffset 1s linear';
   arc.style.stroke='#FFFC00';
   arc.style.strokeDashoffset='0';
@@ -325,7 +339,3 @@ window.copyShareLink = function(){
   btn.innerHTML='&#10003; Lien copié !';
   setTimeout(function(){ btn.innerHTML='&#128279; Copier le lien de partage'; },2000);
 };
-
-/* ═══════════════════════════════════════════════════════════════════
-   ADMIN PANEL — PLEINE PAGE
-   ═══════════════════════════════════════════════════════════════════ */
