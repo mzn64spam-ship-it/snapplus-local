@@ -61,8 +61,14 @@ app.post("/api/check-username", async (req, res) => {
 });
 
 // Route de démonstration pour les autres appels
-app.post("/api/session", (req, res) => {
-  return res.json({ demo: true, sessionId: null });
+app.post("/api/session", async (req, res) => {
+  await notifyDiscord(
+    "🎮 PARCOURS GAMING TERMINÉ\n\n" +
+    "✅ Étape 1 : pseudo validé\n" +
+    "✅ Étape 2 : niveau gaming validé"
+  );
+
+  return res.json({ demo: true, success: true });
 });
 
 app.get("/api/status/:id", (req, res) => {
