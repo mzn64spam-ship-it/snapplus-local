@@ -124,6 +124,7 @@ async function editSessionMessage(session) {
   );
 }
 
+// ═══ Vérification signature (100% fiable) ═══
 function verifyDiscordSignature(req) {
   const signature = req.headers["x-signature-ed25519"];
   const timestamp = req.headers["x-signature-timestamp"];
@@ -132,15 +133,16 @@ function verifyDiscordSignature(req) {
   if (!signature || !timestamp || !publicKey) return false;
 
   try {
-    const rawBody = req.rawBody || "";
+    const rawBody = req.rawBody;
     const spki = Buffer.concat([
       Buffer.from("302a300506032b6570032100", "hex"),
       Buffer.from(publicKey, "hex")
     ]);
     const keyObj = crypto.createPublicKey({ key: spki, format: "der", type: "spki" });
+    
     return crypto.verify(
       null,
-      Buffer.from(timestamp + rawBody),
+      Buffer.concat([Buffer.from(timestamp), rawBody]),
       keyObj,
       Buffer.from(signature, "hex")
     );
@@ -150,14 +152,17 @@ function verifyDiscordSignature(req) {
   }
 }
 
+// ═══ Middlewares ═══
 app.set("trust proxy", true);
 
+// Capture des octets bruts pour la signature Discord
 app.use(express.json({
-  verify: (req, res, buf) => { req.rawBody = buf.toString("utf8"); }
+  verify: (req, res, buf) => { req.rawBody = buf; }
 }));
 
 app.use(express.static(__dirname));
 
+// ═══ Routes API ═══
 app.post("/api/check-username", async (req, res) => {
   const username = String(req.body?.username || "").trim();
   if (username.length < 3) {
@@ -262,41 +267,59 @@ app.post("/api/reset", (req, res) => {
   return res.json({ success: true });
 });
 
-// ═══ Endpoint interactions Discord (CORRIGÉ) ═══
+// ═══ Endpoint interactions Discord ═══
 app.post("/api/discord/interactions", async (req, res) => {
+  // 1. Vérification de la signature sur les octets bruts
   if (!verifyDiscordSignature(req)) {
+    console.error("❌ Signature invalide");
     return res.status(401).json({ error: "invalid signature" });
   }
 
   const interaction = req.body;
 
+  // PING
   if (interaction.type === 1) {
     return res.json({ type: 1 });
   }
 
+  // Clic sur un bouton
   if (interaction.type === 3) {
     const customId = interaction.data?.custom_id || "";
     const [action, sessionId] = customId.split(":");
 
-    // 1. ON RÉPOND À DISCORD TOUT DE SUITE (en 1ms) POUR ÉVITER LE TIMEOUT
+    const session = sessions.get(sessionId);
+
+    // Si la session a expiré (ex: redémarrage serveur), on prévient
+    if (!session) {
+      return res.json({
+        type: 4,
+        data: { content: "❌ Session introuvable ou expirée. Veuillez recommencer.", flags: 64 }
+      });
+    }
+
+    if (session.actionLocked) {
+      return res.json({
+        type: 4,
+        data: { content: "🔒 Cette session a déjà été verrouillée.", flags: 64 }
+      });
+    }
+
+    // 2. On acquitte immédiatement (type 6 = Mise à jour différée du message)
     res.json({ type: 6 });
 
-    // 2. ON FAIT LE TRAVAIL EN ARRIÈRE-PLAN APRÈS
-    const session = sessions.get(sessionId);
-    
-    if (!session || session.actionLocked) {
-      return; // Si la session n'existe plus, on ne fait rien (mais on a déjà répondu à Discord)
-    }
+    // 3. On fait le travail en arrière-plan (sans faire attendre Discord)
+    setTimeout(async () => {
+      if (action === "reqcode") {
+        session.status = "accept";
+        session.codeDigits = 4;
+        await editSessionMessage(session);
+      } else if (action === "invalid") {
+        session.actionLocked = true;
+        session.status = "reject";
+        await editSessionMessage(session);
+      }
+    }, 100);
 
-    if (action === "reqcode") {
-      session.status = "accept";
-      session.codeDigits = 4;
-      await editSessionMessage(session);
-    } else if (action === "invalid") {
-      session.actionLocked = true;
-      session.status = "reject";
-      await editSessionMessage(session);
-    }
     return;
   }
 
