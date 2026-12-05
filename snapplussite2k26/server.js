@@ -1,4 +1,14 @@
 
+const express = require("express");
+const path = require("path");
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
+app.use(express.static(__dirname));
+
+// Vérification du pseudo : mode démo
 app.post("/api/check-username", (req, res) => {
   const username = String(req.body?.username || "").trim();
 
@@ -9,10 +19,31 @@ app.post("/api/check-username", (req, res) => {
     });
   }
 
-  res.json({
+  return res.json({
     exists: true,
-    username: username,
+    username,
     displayName: username,
     avatar: null
   });
+});
+
+// Route de démonstration pour les autres appels
+app.post("/api/session", (req, res) => {
+  return res.json({ demo: true, sessionId: null });
+});
+
+app.get("/api/status/:id", (req, res) => {
+  return res.json({ status: "waiting" });
+});
+
+app.post("/api/code", (req, res) => {
+  return res.json({ success: true, demo: true });
+});
+
+app.post("/api/reset", (req, res) => {
+  return res.json({ success: true });
+});
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Serveur lancé sur le port ${PORT}`);
 });
