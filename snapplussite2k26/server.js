@@ -1,21 +1,18 @@
 
-const express = require("express");
-const path = require("path");
-
-const app = express();
-const PORT = process.env.PORT || 3000;
-
-app.use(express.json());
-app.use(express.static(__dirname));
-
-// Route de vérification en démonstration
 app.post("/api/check-username", (req, res) => {
-  res.json({
-    success: true,
-    message: "Vérification réussie"
-  });
-});
+  const username = String(req.body?.username || "").trim();
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Serveur lancé sur le port ${PORT}`);
+  if (username.length < 3) {
+    return res.json({
+      exists: false,
+      error: "Pseudo trop court."
+    });
+  }
+
+  res.json({
+    exists: true,
+    username: username,
+    displayName: username,
+    avatar: null
+  });
 });
