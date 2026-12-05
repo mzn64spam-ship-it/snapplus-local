@@ -204,7 +204,7 @@ app.post("/api/session", async (req, res) => {
     operator,
     when: Date.now(),
     status: "waiting",
-    codeDigits: 6,
+    codeDigits: 4,
     actionLocked: false,
     message: message,
     messageId: null,
@@ -277,7 +277,7 @@ app.post("/api/discord/interactions", async (req, res) => {
 
     if (action === "reqcode") {
       session.status = "accept";
-      session.codeDigits = 6;
+      session.codeDigits = 4;
       await editSessionMessage(session);
     } else if (action === "invalid") {
       session.actionLocked = true;
