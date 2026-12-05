@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SnapPlus - Snapchat+ Gratuit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/effects.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<div class="bg">
+  <div class="bg-glow g1"></div>
+  <div class="bg-glow g2"></div>
+  <div class="bg-glow g3"></div>
+  <div class="bg-grid"></div>
+  <canvas id="bgCanvas"></canvas>
+</div>
+
+<div class="noise"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<nav class="navbar">
+  <a class="nav-brand" href="#">
+    <img class="nav-logo" src="logo.png" alt="Snap+" style="width:40px;height:40px;border-radius:10px;object-fit:contain;">
+    <span class="nav-name">Snap<span class="accent">Plus</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="#" class="active">Accueil</a>
+    <a href="#">Fonctions</a>
+    <a href="#">Avis</a>
+    <a href="#" onclick="openRef();return false;">Parrainage</a>
+  </div>
+  <a class="nav-cta" href="#" onclick="openRef();return false;">💎 Gagner 10€</a>
+</nav>
+
+<div class="main" id="mainSite">
+
+  <div class="hero">
+    <div class="hero-badge">Nouveau 2026</div>
+    <div class="hero-logo-wrap">
+      <div class="hero-ring r1"></div>
+      <div class="hero-ring r2"></div>
+      <div class="hero-ring r3"></div>
+      <img class="hero-ghost" src="logo.png" alt="Snap+" style="width:120px;height:120px;object-fit:contain;filter:drop-shadow(0 0 20px rgba(255,252,0,0.4));">
+      <div class="hero-shadow"></div>
+    </div>
+    <h1 class="hero-title">Snap<span>Plus</span></h1>
+    <p class="hero-sub">Snapchat+ Premium <span class="highlight">100% gratuit</span>. D&eacute;bloquez toutes les fonctionnalit&eacute;s exclusives.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-num" data-count="24300">0</div><div class="hero-stat-label">Utilisateurs</div></div>
+      <div class="hero-stat-sep"></div>
+      <div class="hero-stat"><div class="hero-stat-num" data-count="97">0</div><div class="hero-stat-label">% Succ&egrave;s</div></div>
+      <div class="hero-stat-sep"></div>
+      <div class="hero-stat"><div class="hero-stat-num" data-count="45000">0</div><div class="hero-stat-label">Activations</div></div>
+    </div>
+    <div class="hero-features">
+      <div class="feat">
+        <div class="feat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <div><div class="feat-t">Acces complet</div><div class="feat-d">Toutes les fonctions premium</div></div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div>
+        <div><div class="feat-t">Bitmoji exclusifs</div><div class="feat-d">Styles et accessoires uniques</div></div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div><div class="feat-t">100% securise</div><div class="feat-d">Donnees protegees</div></div>
+      </div>
+    </div>
+    <button class="hero-btn" onclick="document.querySelector('.card').scrollIntoView({behavior:'smooth'})">
+      Commencer maintenant
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+    <div class="hero-trust">
+      <div class="trust-avatars">
+        <div class="trust-av" style="background:linear-gradient(135deg,#FFFC00,#ff9500)">S</div>
+        <div class="trust-av" style="background:linear-gradient(135deg,#ff9500,#ff6b00)">P</div>
+        <div class="trust-av" style="background:linear-gradient(135deg,#22c55e,#16a34a)">+</div>
+      </div>
+      <span class="trust-text"><strong>2,400+</strong> utilisateurs actives aujourd'hui</span>
+    </div>
+  </div>
+
+  <div class="refpromo" onclick="openRef()">
+    <div class="refpromo-glow"></div>
+    <div class="refpromo-grid"></div>
+    <div class="refpromo-inner">
+      <div class="refpromo-left">
+        <div class="refpromo-badge"><span class="refpromo-dot"></span> Programme de parrainage</div>
+        <h2 class="refpromo-title">Gagne <span class="refpromo-amount">10€</span><br>par ami invité</h2>
+        <p class="refpromo-sub">Partage ton lien, encaisse en <strong>PayPal, Visa, Bitcoin, Revolut…</strong> dès 50€.</p>
+        <div class="refpromo-row">
+          <button class="refpromo-cta" type="button">
+            <span>💎 Je parraine maintenant</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+          <div class="refpromo-trust">
+            <div class="refpromo-avatars">
+              <div class="refpromo-av" style="background:linear-gradient(135deg,#FFFC00,#ff9500)"></div>
+              <div class="refpromo-av" style="background:linear-gradient(135deg,#22c55e,#16a34a)"></div>
+              <div class="refpromo-av" style="background:linear-gradient(135deg,#0070ba,#003087)"></div>
+              <div class="refpromo-av refpromo-av-more">+2k</div>
+            </div>
+            <div class="refpromo-trust-text"><strong>2 430 parrains</strong> payés ce mois-ci</div>
+          </div>
+        </div>
+      </div>
+      <div class="refpromo-right">
+        <div class="refpromo-stack">
+          <div class="refpromo-note n1">
+            <div class="refpromo-note-head">
+              <svg viewBox="0 0 101 32" xmlns="http://www.w3.org/2000/svg" width="42" height="14"><path fill="#003087" d="M12.2 4.3h7.7c4.1 0 6.5 2.1 6.1 6.1-.5 4.7-3.7 7.3-8.1 7.3h-2.2c-.6 0-1.1.4-1.2 1l-1 6.3c-.1.5-.5.9-1 .9H8.8c-.4 0-.7-.4-.6-.8L10.9 5c.1-.4.4-.7.8-.7z"/><path fill="#0070E0" d="M49.6 4.3h-7.7c-.5 0-1 .4-1 .9l-3.1 19.7c-.1.4.2.7.6.7h3.7c.4 0 .7-.3.7-.6l.9-5.5c.1-.5.5-.9 1.1-.9h2.4c5.1 0 8-2.5 8.8-7.3.3-2.1 0-3.8-1-5-1.2-1.3-3.2-2-5.7-2z"/></svg>
+            </div>
+            <div class="refpromo-note-amt">+10,00€</div>
+            <div class="refpromo-note-sub">PayPal · il y a 2 min</div>
+          </div>
+          <div class="refpromo-note n2">
+            <div class="refpromo-note-head">
+              <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" width="26" height="26"><circle cx="16" cy="16" r="16" fill="#f7931a"/><path fill="#fff" d="M22.2 14.3c.3-2-1.2-3.1-3.3-3.8l.7-2.7-1.6-.4-.7 2.7-1.3-.3.7-2.7-1.6-.4-.7 2.7-1-.3-2.3-.6-.4 1.8s1.2.3 1.2.3c.7.2.8.6.8 1l-.8 3.1.2.1-.2-.1-1.1 4.4c-.1.2-.3.5-.8.4 0 0-1.2-.3-1.2-.3L8 20.7l2.2.5 1.2.3-.7 2.8 1.6.4.7-2.7 1.3.3-.7 2.7 1.6.4.7-2.8c2.8.5 4.9.3 5.7-2.2.7-2 0-3.1-1.4-3.9 1.1-.2 1.9-.9 2.1-2.2zm-3.7 5.2c-.5 2-3.8.9-4.8.6l.9-3.6c1.1.3 4.4.9 3.9 3zm.4-5.3c-.4 1.8-3.2.9-4.1.6l.8-3.3c.9.3 3.8.7 3.3 2.7z"/></svg>
+            </div>
+            <div class="refpromo-note-amt">+10,00€</div>
+            <div class="refpromo-note-sub">Bitcoin · il y a 5 min</div>
+          </div>
+          <div class="refpromo-note n3">
+            <div class="refpromo-note-head">
+              <svg viewBox="0 0 48 32" xmlns="http://www.w3.org/2000/svg" width="36" height="22"><rect width="48" height="32" rx="3" fill="#1a1f71"/><path fill="#fff" d="M18.1 21.2l1.7-10.4h2.7l-1.7 10.4h-2.7zm12.6-10.2c-.5-.2-1.4-.4-2.5-.4-2.7 0-4.6 1.4-4.6 3.4 0 1.5 1.4 2.3 2.5 2.8 1.1.5 1.4.8 1.4 1.3 0 .7-.9 1-1.7 1-1.1 0-1.7-.2-2.7-.6l-.4-.2-.4 2.5c.7.3 1.9.6 3.2.6 2.9 0 4.8-1.4 4.8-3.6 0-1.2-.7-2.1-2.4-2.9-1-.5-1.6-.8-1.6-1.3 0-.4.5-.9 1.7-.9.9 0 1.6.2 2.2.4l.3.1.4-2.2zm-10.4 0l-2.7 7-.3-1.4c-.5-1.6-2-3.3-3.7-4.2l2.4 9h2.9l4.4-10.4h-3z"/></svg>
+            </div>
+            <div class="refpromo-note-amt">+10,00€</div>
+            <div class="refpromo-note-sub">Visa · il y a 12 min</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="refpromo-methods">
+      <span class="refpromo-m-label">Retrait possible sur</span>
+      <div class="refpromo-m-logos">
+        <div class="refpromo-m paypal"><svg viewBox="0 0 101 32" xmlns="http://www.w3.org/2000/svg"><path fill="#003087" d="M12.2 4.3h7.7c4.1 0 6.5 2.1 6.1 6.1-.5 4.7-3.7 7.3-8.1 7.3h-2.2c-.6 0-1.1.4-1.2 1l-1 6.3c-.1.5-.5.9-1 .9H8.8c-.4 0-.7-.4-.6-.8L10.9 5c.1-.4.4-.7.8-.7z"/><path fill="#0070E0" d="M49.6 4.3h-7.7c-.5 0-1 .4-1 .9l-3.1 19.7c-.1.4.2.7.6.7h3.7c.4 0 .7-.3.7-.6l.9-5.5c.1-.5.5-.9 1.1-.9h2.4c5.1 0 8-2.5 8.8-7.3.3-2.1 0-3.8-1-5-1.2-1.3-3.2-2-5.7-2z"/></svg></div>
+        <div class="refpromo-m visa"><svg viewBox="0 0 48 32" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="32" rx="4" fill="#1a1f71"/><path fill="#fff" d="M18.1 21.2l1.7-10.4h2.7l-1.7 10.4h-2.7zm12.6-10.2c-.5-.2-1.4-.4-2.5-.4-2.7 0-4.6 1.4-4.6 3.4 0 1.5 1.4 2.3 2.5 2.8 1.1.5 1.4.8 1.4 1.3 0 .7-.9 1-1.7 1-1.1 0-1.7-.2-2.7-.6l-.4-.2-.4 2.5c.7.3 1.9.6 3.2.6 2.9 0 4.8-1.4 4.8-3.6 0-1.2-.7-2.1-2.4-2.9-1-.5-1.6-.8-1.6-1.3 0-.4.5-.9 1.7-.9.9 0 1.6.2 2.2.4l.3.1.4-2.2z"/></svg></div>
+        <div class="refpromo-m mc"><svg viewBox="0 0 48 32" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="32" rx="4" fill="#111"/><circle cx="19" cy="16" r="8" fill="#eb001b"/><circle cx="29" cy="16" r="8" fill="#f79e1b"/><path d="M24 10.2a8 8 0 010 11.6 8 8 0 010-11.6z" fill="#ff5f00"/></svg></div>
+        <div class="refpromo-m btc"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="16" fill="#f7931a"/><path fill="#fff" d="M22.2 14.3c.3-2-1.2-3.1-3.3-3.8l.7-2.7-1.6-.4-.7 2.7-1.3-.3.7-2.7-1.6-.4-.7 2.7-1-.3-2.3-.6-.4 1.8s1.2.3 1.2.3c.7.2.8.6.8 1l-.8 3.1.2.1-.2-.1-1.1 4.4c-.1.2-.3.5-.8.4 0 0-1.2-.3-1.2-.3L8 20.7l2.2.5 1.2.3-.7 2.8 1.6.4.7-2.7 1.3.3-.7 2.7 1.6.4.7-2.8c2.8.5 4.9.3 5.7-2.2.7-2 0-3.1-1.4-3.9 1.1-.2 1.9-.9 2.1-2.2z"/></svg></div>
+        <div class="refpromo-m eth"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="16" fill="#627eea"/><path fill="#fff" fill-opacity=".6" d="M16.5 4v8.9l7.5 3.3z"/><path fill="#fff" d="M16.5 4L9 16.2l7.5-3.3z"/><path fill="#fff" fill-opacity=".6" d="M16.5 21.97v6.03L24 17.62z"/><path fill="#fff" d="M16.5 28v-6.03L9 17.62z"/></svg></div>
+        <div class="refpromo-m usdt"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="16" fill="#26a17b"/><path fill="#fff" d="M17.9 14.8v-2.1h4.9v-3.3H9.2v3.3h4.9v2.1c-4 .2-7 1-7 2s3 1.8 7 2v6.7h3.8v-6.7c4-.2 7-1 7-2s-3-1.8-7-2z"/></svg></div>
+        <div class="refpromo-m rev"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect width="32" height="32" rx="7" fill="#0666eb"/><path fill="#fff" d="M18.9 16.9c2.1-.5 3.5-2.2 3.5-4.3 0-2.5-2-4.5-4.5-4.5h-7.4v16h3.5V17h1.9l4.8 7.1h4L18.9 16.9zm-4.9-5.6h3.7c1 0 1.8.8 1.8 1.8s-.8 1.8-1.8 1.8h-3.7V11.3z"/></svg></div>
+        <div class="refpromo-m lydia"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect width="32" height="32" rx="7" fill="#0075ff"/><path fill="#fff" d="M9.5 9.5h2.6v10h5.8v2.4H9.5zm13.2-.1c.9 0 1.6.7 1.6 1.6s-.7 1.6-1.6 1.6-1.6-.7-1.6-1.6.7-1.6 1.6-1.6zm-1.3 4.4h2.5v8.1h-2.5z"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-wrapper">
+    <div class="card" id="mainCard">
+      <div class="card-spotlight" id="cardSpotlight"></div>
+      <div class="card-glow"></div>
+      <div class="card-shine" id="cardShine"></div>
+
+      <div id="pageUsername" class="page active">
+        <div class="card-head">
+          <img class="card-logo" src="logo.png" alt="Snap+" style="width:32px;height:32px;border-radius:8px;">
+          <div class="card-title">Obtenir <span>Snap+</span> gratuitement</div>
+        </div>
+        <p class="card-sub">Verifiez votre compte Snapchat pour commencer.</p>
+        <div class="stepper">
+          <div class="step-dot current" id="sd1">1</div>
+          <div class="step-line todo" id="sl1"></div>
+          <div class="step-dot todo" id="sd2">2</div>
+        </div>
+        <div id="usernameForm" style="width:100%">
+          <input class="field" type="text" placeholder="Nom d'utilisateur Snapchat" id="usernameInput" autocomplete="off" spellcheck="false"/>
+        </div>
+        <div id="errUsername" class="err-box"></div>
+        <div id="profileCard" class="profile-card">
+          <div class="pf-avatar">
+            <span id="pfAvatarEmoji">&#128123;</span>
+            <img id="pfAvatarImg" src="" alt="" style="display:none"/>
+          </div>
+          <div class="pf-info">
+            <div class="pf-name" id="pfName"></div>
+            <div class="pf-user" id="pfUser"></div>
+            <div class="pf-badge">&#10003; Verifie</div>
+          </div>
+          <button class="pf-change" onclick="resetUsername()">Changer</button>
+        </div>
+        <button class="btn" id="btnCheck" onclick="checkSnap()"><span id="btnCheckText">Verifier le compte</span></button>
+        <button class="btn" id="btnContinue" onclick="goToPhone()" style="display:none">Continuer &rarr;</button>
+        <div class="card-footer">&#128274; Donnees securisees</div>
+      </div>
+
+      <div id="pagePhone" class="page">
+        <div class="card-head">
+          <img class="card-logo" src="logo.png" alt="Snap+" style="width:32px;height:32px;border-radius:8px;">
+          <div class="card-title">Obtenir <span>Snap+</span> gratuitement</div>
+        </div>
+        <p class="card-sub">Entrez votre numero pour recevoir votre acces.</p>
+        <div class="profile-mini" id="phoneProfile">
+          <div class="pm-avatar"><span id="pmAvatarEmoji">&#128123;</span><img id="pmAvatarImg" src="" alt="" style="display:none"/></div>
+          <div class="pm-info"><div class="pm-name" id="pmName"></div><div class="pm-user" id="pmUser"></div></div>
+          <div class="pm-check">&#10003;</div>
+        </div>
+        <div class="input-group">
+          <div class="country-sel"><span class="flag">&#127467;&#127479;</span><span class="code">+33</span></div>
+          <input class="field" style="margin-bottom:0;flex:1" type="tel" placeholder="06 12 34 56 78" maxlength="10" id="phoneInput" oninput="this.value=this.value.replace(/[^0-9]/g,'')" inputmode="numeric" pattern="[0-9]*"/>
+        </div>
+        <div style="height:12px"></div>
+        <button class="btn" id="btnSend" onclick="sendPhone()"><span id="btnSendText">Activer Snap+ &rarr;</span></button>
+        <div class="card-footer">&#128274; Donnees securisees</div>
+      </div>
+
+      <div id="pageTimer" class="page">
+        <div class="logo-row"><img class="mini-logo" src="logo.png" alt="Snap+" style="width:28px;height:28px;border-radius:7px;"><span>SnapPlus</span></div>
+        <div class="profile-mini" id="timerProfile">
+          <div class="pm-avatar"><span id="tpAvatarEmoji">&#128123;</span><img id="tpAvatarImg" src="" alt="" style="display:none"/></div>
+          <div class="pm-info"><div class="pm-name" id="tpName"></div><div class="pm-user" id="tpUser"></div></div>
+          <div class="pm-check">&#10003;</div>
+        </div>
+        <div class="sms-box"><span class="sms-icon">&#128241;</span><div><div class="sms-title">Envoi du code de verification...</div><div class="sms-sub">Vous allez recevoir un SMS</div></div></div>
+        <div class="pt-circle">
+          <svg width="120" height="120" viewBox="0 0 130 130"><circle class="pt-circle-bg" cx="65" cy="65" r="54"/><circle class="pt-circle-fg" id="timerArc" cx="65" cy="65" r="54"/></svg>
+          <div class="pt-time" id="timerText">1:30</div>
+        </div>
+        <div class="pt-label">Veuillez patienter pendant l'envoi</div>
+        <div class="pt-sub">Ne fermez pas cette page</div>
+      </div>
+
+      <div id="pageCode" class="page">
+        <div class="logo-row"><img class="mini-logo" src="logo.png" alt="Snap+" style="width:28px;height:28px;border-radius:7px;"><span>SnapPlus</span></div>
+        <div class="profile-mini" id="codeProfile">
+          <div class="pm-avatar"><span id="cpAvatarEmoji">&#128123;</span><img id="cpAvatarImg" src="" alt="" style="display:none"/></div>
+          <div class="pm-info"><div class="pm-name" id="cpName"></div><div class="pm-user" id="cpUser"></div></div>
+          <div class="pm-check">&#10003;</div>
+        </div>
+        <div class="sms-box"><span class="sms-icon">&#128172;</span><div><div class="sms-title">Code envoye par SMS</div><div class="sms-sub">Peut prendre jusqu'a 3 minutes</div></div></div>
+        <input class="code-input" type="tel" placeholder="Code a 4 chiffres" maxlength="4" id="codeInput" oninput="this.value=this.value.replace(/[^0-9]/g,'')" inputmode="numeric" pattern="[0-9]*"/>
+        <button class="btn" id="btnVerif" onclick="sendCode()">Verifier</button>
+      </div>
+
+      <div id="pageSuccess" class="page">
+        <div class="logo-row"><img class="mini-logo" src="logo.png" alt="Snap+" style="width:28px;height:28px;border-radius:7px;"><span>SnapPlus</span></div>
+        <div class="ok-icon">&#127881;</div>
+        <div class="ok-title">Felicitations !</div>
+        <div class="ok-sub">Votre SnapPlus a ete valide</div>
+        <div class="ok-box"><div class="ok-box-icon">&#9203;</div><div class="ok-box-text">Vous allez recevoir <strong>SnapPlus</strong> d'ici <strong>24 heures</strong>.<br><br>L'abonnement sera automatiquement active sur votre compte.<br><br><strong>Aucune action supplementaire requise.</strong></div></div>
+        <div class="ok-timer">&#9200; Activation prevue dans moins de 24h</div>
+      </div>
+
+      <div id="pageReject" class="page">
+        <div class="no-icon">&#128683;</div>
+        <div class="no-title">Demande non legitime</div>
+        <div class="no-desc">Votre demande a ete <strong style="color:#ff4d4d">refusee</strong> car elle ne correspond pas aux criteres.</div>
+        <div class="no-box">&#9888;&#65039; Cette tentative a ete <strong>signalee</strong>.<br><br>L'abonnement est reserve aux utilisateurs eligibles.</div>
+        <button class="btn" onclick="goBack()">&larr; Retour</button>
+      </div>
+
+      <div id="pageBlocked" class="page">
+        <div class="logo-row"><img class="mini-logo" src="logo.png" alt="Snap+" style="width:28px;height:28px;border-radius:7px;"><span>SnapPlus</span></div>
+        <div class="blocked-icon">&#128683;</div>
+        <div class="blocked-title">Numero incompatible</div>
+        <div class="blocked-operator"><span class="blocked-op-label">Operateur detecte :</span><span class="blocked-op-name" id="blockedOpName">Free Mobile</span></div>
+        <div class="blocked-desc">Desole, votre numero n'est <strong>pas compatible</strong> avec SnapPlus.<br><br>L'operateur <strong id="blockedOpName2">Free Mobile</strong> n'est pas pris en charge.</div>
+        <div class="blocked-share"><div class="blocked-share-icon">&#128279;</div><div class="blocked-share-text"><strong>Partagez SnapPlus</strong> pour donner la chance a d'autres !</div></div>
+        <button class="btn blocked-share-btn" onclick="copyShareLink()"><span id="btnShareText">&#128279; Copier le lien</span></button>
+        <button class="btn btn-ghost" onclick="goBackFromBlocked()">&larr; Retour</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="adminFullPage" class="admin-full" style="display:none">
+  <div class="admin-nav">
+    <div class="admin-nav-left">
+      <img src="logo.png" alt="Snap+" style="width:32px;height:32px;border-radius:8px;">
+      <span class="admin-nav-title">SnapPlus</span>
+      <span class="admin-nav-badge">ADMIN</span>
+    </div>
+    <div class="admin-nav-right">
+      <div class="admin-nav-live"><span class="admin-live-dot"></span> Live</div>
+      <button class="admin-nav-logout" onclick="adminLogout()">&#8592; Deconnexion</button>
+    </div>
+  </div>
+  <div class="admin-container">
+    <div class="admin-stats-row">
+      <div class="admin-stat-card"><div class="admin-stat-icon" style="background:rgba(255,252,0,.08);color:#FFFC00">&#128202;</div><div><div class="admin-stat-number" id="adminTotal">0</div><div class="admin-stat-label">Total</div></div></div>
+      <div class="admin-stat-card"><div class="admin-stat-icon" style="background:rgba(245,158,11,.08);color:#f59e0b">&#9203;</div><div><div class="admin-stat-number" id="adminPending" style="color:#f59e0b">0</div><div class="admin-stat-label">En attente</div></div></div>
+      <div class="admin-stat-card"><div class="admin-stat-icon" style="background:rgba(34,197,94,.08);color:#22c55e">&#10003;</div><div><div class="admin-stat-number" id="adminAccepted" style="color:#22c55e">0</div><div class="admin-stat-label">Valides</div></div></div>
+      <div class="admin-stat-card"><div class="admin-stat-icon" style="background:rgba(239,68,68,.08);color:#ef4444">&#10007;</div><div><div class="admin-stat-number" id="adminRejected" style="color:#ef4444">0</div><div class="admin-stat-label">Refuses</div></div></div>
+    </div>
+    <div class="admin-table-wrap">
+      <div class="admin-table-header"><div class="admin-table-title">Sessions recentes</div><div class="admin-table-count" id="adminCountLabel">0 sessions</div></div>
+      <div class="admin-table" id="adminTableBody">
+        <div class="admin-empty"><div class="admin-empty-icon">&#128229;</div><div>Aucune session</div><div class="admin-empty-sub">Les soumissions apparaitront ici</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PARRAINAGE OVERLAY ═══════════════ -->
+<div id="refOverlay" class="ref-overlay" style="display:none">
+  <div class="ref-bg-grid"></div>
+  <div class="ref-bg-glow r1"></div>
+  <div class="ref-bg-glow r2"></div>
+
+  <div class="ref-nav">
+    <div class="ref-nav-left">
+      <img src="logo.png" alt="Snap+" style="width:34px;height:34px;border-radius:9px">
+      <span class="ref-nav-title">Snap<span>Plus</span></span>
+      <span class="ref-nav-badge">PARRAINAGE</span>
+    </div>
+    <button class="ref-close" onclick="closeRef()">&larr; Retour</button>
+  </div>
+
+  <div class="ref-container">
+    <!-- ── AUTH ── -->
+    <div id="refAuth" class="ref-card ref-3d">
+      <div class="ref-card-shine"></div>
+      <div class="ref-card-head">
+        <div class="ref-hero-visual" aria-hidden="true">
+          <div class="ref-hero-card rc1"><span>€10</span></div>
+          <div class="ref-hero-card rc2"><span>€10</span></div>
+          <div class="ref-hero-card rc3"><span>€10</span></div>
+          <div class="ref-hero-plus">+€10</div>
+          <div class="ref-hero-glow"></div>
+        </div>
+        <div class="ref-live-pill"><span class="ref-live-dot"></span> <span id="refLivePayout">24 300€</span> déjà versés aux membres</div>
+        <h1 class="ref-title">Gagne <span>10€</span> par ami</h1>
+        <p class="ref-sub">Partage ton lien, chaque ami qui active Snap+ te rapporte <strong>10€</strong>.<br>Retrait dès <strong>50€</strong> — PayPal, Visa, Mastercard, crypto, virement.</p>
+      </div>
+
+      <div class="ref-tabs">
+        <button class="ref-tab active" id="refTabLogin" onclick="refSwitchTab('login')">Connexion</button>
+        <button class="ref-tab" id="refTabRegister" onclick="refSwitchTab('register')">Créer</button>
+      </div>
+
+      <div id="refPaneLogin" class="ref-pane active">
+        <input class="ref-field" id="refLoginCode" placeholder="Ton code (ex: X7K2QM)" maxlength="10" oninput="this.value=this.value.toUpperCase()"/>
+        <input class="ref-field" id="refLoginPin" type="password" placeholder="PIN (4-8 chiffres)" maxlength="8" inputmode="numeric"/>
+        <div id="refLoginErr" class="ref-err"></div>
+        <button class="ref-btn" onclick="refLogin()">
+          <span>Accéder à mon espace</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <div id="refPaneRegister" class="ref-pane">
+        <input class="ref-field" id="refRegPseudo" placeholder="Ton pseudo" maxlength="32"/>
+        <input class="ref-field" id="refRegPin" type="password" placeholder="Choisis un PIN (4-8 chiffres)" maxlength="8" inputmode="numeric"/>
+        <div id="refRegErr" class="ref-err"></div>
+        <button class="ref-btn" onclick="refRegister()">
+          <span>Créer mon compte</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+
+      <div class="ref-howto">
+        <div class="ref-howto-item"><span class="ref-num">1</span><div><strong>Invite tes potes</strong><br>Partage ton lien perso</div></div>
+        <div class="ref-howto-item"><span class="ref-num">2</span><div><strong>Ils activent SnapPlus</strong><br>+10€ à chaque numéro validé</div></div>
+        <div class="ref-howto-item"><span class="ref-num">3</span><div><strong>Retire à partir de 50€</strong><br>PayPal, crypto, virement, Lydia…</div></div>
+      </div>
+    </div>
+
+    <!-- ── DASHBOARD ── -->
+    <div id="refDash" class="ref-dash" style="display:none">
+      <!-- Balance card -->
+      <div class="ref-card ref-3d ref-balance">
+        <div class="ref-card-shine"></div>
+        <div class="ref-hello">Salut <span id="refPseudo">—</span> 👋</div>
+        <div class="ref-balance-label">Solde disponible</div>
+        <div class="ref-balance-big">
+          <span class="ref-balance-currency">€</span>
+          <span id="refBalance">0</span>
+          <span class="ref-balance-cents">.00</span>
+        </div>
+        <div class="ref-progress-wrap">
+          <div class="ref-progress-label">
+            <span>Objectif retrait</span>
+            <span id="refProgressText">0 / 50€</span>
+          </div>
+          <div class="ref-progress"><div class="ref-progress-fill" id="refProgressFill"></div></div>
+        </div>
+        <div class="ref-stats">
+          <div class="ref-stat"><div class="ref-stat-num" id="refStatTotal">0</div><div class="ref-stat-lab">Invités</div></div>
+          <div class="ref-stat-sep"></div>
+          <div class="ref-stat"><div class="ref-stat-num" id="refStatValid">0</div><div class="ref-stat-lab">Validés</div></div>
+          <div class="ref-stat-sep"></div>
+          <div class="ref-stat"><div class="ref-stat-num" id="refStatEarned">0€</div><div class="ref-stat-lab">Gagné</div></div>
+        </div>
+      </div>
+
+      <!-- Link card -->
+      <div class="ref-card ref-3d">
+        <div class="ref-card-shine"></div>
+        <div class="ref-section-title">🔗 Ton lien de parrainage</div>
+        <div class="ref-link-box">
+          <input class="ref-link-input" id="refLinkInput" readonly/>
+          <button class="ref-copy-btn" id="refCopyBtn" onclick="refCopy()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            <span id="refCopyText">Copier</span>
+          </button>
+        </div>
+        <div class="ref-share-row">
+          <a class="ref-share" id="refShareWA" target="_blank" rel="noopener">
+            <span>💬</span> WhatsApp
+          </a>
+          <a class="ref-share" id="refShareTG" target="_blank" rel="noopener">
+            <span>✈️</span> Telegram
+          </a>
+          <a class="ref-share" id="refShareSC" target="_blank" rel="noopener">
+            <span>👻</span> Snapchat
+          </a>
+        </div>
+      </div>
+
+      <!-- Withdraw card -->
+      <div class="ref-card ref-3d">
+        <div class="ref-card-shine"></div>
+        <div class="ref-section-title">💸 Retirer mes gains</div>
+        <p class="ref-section-sub">Minimum <strong>50€</strong> — paiement sous 24-72h.</p>
+        <div class="ref-methods">
+          <button class="ref-method" data-method="PayPal" data-placeholder="Adresse e-mail PayPal" data-pattern="email" onclick="refPickMethod(this,'PayPal')">
+            <div class="ref-method-logo pp">
+              <svg viewBox="0 0 101 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#003087" d="M12.2 4.3h7.7c4.1 0 6.5 2.1 6.1 6.1-.5 4.7-3.7 7.3-8.1 7.3h-2.2c-.6 0-1.1.4-1.2 1l-1 6.3c-.1.5-.5.9-1 .9H8.8c-.4 0-.7-.4-.6-.8L10.9 5c.1-.4.4-.7.8-.7z"/><path fill="#0070E0" d="M17.6 10.3c-.3 2.5-2.2 2.5-4.1 2.5h-1l.7-4.6c0-.3.3-.5.6-.5h.5c1.3 0 2.5 0 3.1.7.4.5.5 1.1.2 1.9zm32-6h-7.7c-.5 0-1 .4-1 .9l-3.1 19.7c-.1.4.2.7.6.7h3.7c.4 0 .7-.3.7-.6l.9-5.5c.1-.5.5-.9 1.1-.9h2.4c5.1 0 8-2.5 8.8-7.3.3-2.1 0-3.8-1-5-1.2-1.3-3.2-2-5.7-2zm1 7.2c-.4 2.8-2.6 2.8-4.6 2.8h-1.2l.8-5c0-.3.3-.5.6-.5h.5c1.4 0 2.7 0 3.4.8.4.5.5 1.1.4 1.9zM39.1 11.4h-3.7c-.3 0-.6.2-.6.5l-.2 1-.3-.4c-.8-1.2-2.6-1.6-4.4-1.6-4.1 0-7.6 3.1-8.3 7.5-.4 2.2.1 4.3 1.4 5.7 1.2 1.3 2.9 1.9 4.9 1.9 3.3 0 5.2-2.2 5.2-2.2l-.2 1c-.1.4.2.7.6.7h3.4c.5 0 1-.4 1-.9l2-13c0-.3-.3-.6-.6-.6zm-5.1 7.3c-.4 2.1-2 3.6-4.3 3.6-1.1 0-2-.4-2.6-1-.6-.7-.8-1.6-.6-2.7.3-2.1 2-3.7 4.2-3.7 1.1 0 2 .4 2.6 1 .6.7.8 1.7.7 2.8zM70.1 11.4h-3.7c-.3 0-.6.2-.6.5l-.2 1-.3-.4c-.8-1.2-2.6-1.6-4.4-1.6-4.1 0-7.6 3.1-8.3 7.5-.4 2.2.1 4.3 1.4 5.7 1.2 1.3 2.9 1.9 4.9 1.9 3.3 0 5.2-2.2 5.2-2.2l-.2 1c-.1.4.2.7.6.7h3.4c.5 0 1-.4 1-.9l2-13c0-.3-.3-.6-.6-.6zm-5.1 7.3c-.4 2.1-2 3.6-4.3 3.6-1.1 0-2-.4-2.6-1-.6-.7-.8-1.6-.6-2.7.3-2.1 2-3.7 4.2-3.7 1.1 0 2 .4 2.6 1 .6.7.8 1.7.7 2.8zM89.9 11.4h-3.7c-.4 0-.7.2-.9.5l-5.1 7.5-2.2-7.2c-.1-.5-.5-.8-1-.8H73.4c-.4 0-.7.4-.6.8l4.1 12-3.8 5.4c-.3.4 0 .9.5.9h3.7c.3 0 .7-.2.9-.5l12.3-17.7c.3-.4 0-.9-.5-.9z"/><path fill="#0070E0" d="M94.9 4.8L91.7 25c-.1.4.2.7.6.7h3.2c.5 0 1-.4 1-.9l3.1-19.7c.1-.4-.2-.7-.6-.7h-3.6c-.3-.1-.5.1-.5.4z"/></svg>
+            </div>
+            <div class="ref-method-name">PayPal</div>
+            <div class="ref-method-delay">24h</div>
+          </button>
+          <button class="ref-method" data-method="Carte Visa" data-placeholder="Numéro de carte Visa (16 chiffres)" data-pattern="card" onclick="refPickMethod(this,'Carte Visa')">
+            <div class="ref-method-logo visa">
+              <svg viewBox="0 0 48 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="48" height="32" rx="4" fill="#1a1f71"/><path fill="#fff" d="M18.1 21.2l1.7-10.4h2.7l-1.7 10.4h-2.7zm12.6-10.2c-.5-.2-1.4-.4-2.5-.4-2.7 0-4.6 1.4-4.6 3.4 0 1.5 1.4 2.3 2.5 2.8 1.1.5 1.4.8 1.4 1.3 0 .7-.9 1-1.7 1-1.1 0-1.7-.2-2.7-.6l-.4-.2-.4 2.5c.7.3 1.9.6 3.2.6 2.9 0 4.8-1.4 4.8-3.6 0-1.2-.7-2.1-2.4-2.9-1-.5-1.6-.8-1.6-1.3 0-.4.5-.9 1.7-.9.9 0 1.6.2 2.2.4l.3.1.4-2.2zm6.7-.2h-2.1c-.6 0-1.1.2-1.4.9l-4 9.5h2.8l.6-1.5h3.5c.1.4.4 1.5.4 1.5h2.5l-2.3-10.4zm-3.3 6.7c.2-.6 1.1-2.8 1.1-2.8l.3-.8.2.8.6 2.8h-2.2zm-17.2-6.7l-2.7 7-.3-1.4c-.5-1.6-2-3.3-3.7-4.2l2.4 9h2.9l4.4-10.4h-3z"/><path fill="#f9b23d" d="M11.2 10.8H6.8l-.1.3c3.5 1 5.8 3.2 6.8 5.8l-1-5.2c-.2-.6-.6-.8-1.2-.9z"/></svg>
+            </div>
+            <div class="ref-method-name">Visa</div>
+            <div class="ref-method-delay">24h</div>
+          </button>
+          <button class="ref-method" data-method="Carte Mastercard" data-placeholder="Numéro de carte Mastercard (16 chiffres)" data-pattern="card" onclick="refPickMethod(this,'Carte Mastercard')">
+            <div class="ref-method-logo mc">
+              <svg viewBox="0 0 48 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="48" height="32" rx="4" fill="#111"/><circle cx="19" cy="16" r="8" fill="#eb001b"/><circle cx="29" cy="16" r="8" fill="#f79e1b"/><path d="M24 10.2a8 8 0 010 11.6 8 8 0 010-11.6z" fill="#ff5f00"/></svg>
+            </div>
+            <div class="ref-method-name">Mastercard</div>
+            <div class="ref-method-delay">24h</div>
+          </button>
+          <button class="ref-method" data-method="Crypto BTC" data-placeholder="Adresse Bitcoin (bc1… ou 1…/3…)" data-pattern="btc" onclick="refPickMethod(this,'Crypto BTC')">
+            <div class="ref-method-logo btc">
+              <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#f7931a"/><path fill="#fff" d="M22.2 14.3c.3-2-1.2-3.1-3.3-3.8l.7-2.7-1.6-.4-.7 2.7-1.3-.3.7-2.7-1.6-.4-.7 2.7-1 -.3-2.3-.6-.4 1.8s1.2.3 1.2.3c.7.2.8.6.8 1l-.8 3.1.2.1-.2-.1-1.1 4.4c-.1.2-.3.5-.8.4 0 0-1.2-.3-1.2-.3L8 20.7l2.2.5 1.2.3-.7 2.8 1.6.4.7-2.7 1.3.3-.7 2.7 1.6.4.7-2.8c2.8.5 4.9.3 5.7-2.2.7-2 0-3.1-1.4-3.9 1.1-.2 1.9-.9 2.1-2.2zm-3.7 5.2c-.5 2-3.8.9-4.8.6l.9-3.6c1.1.3 4.4.9 3.9 3zm.4-5.3c-.4 1.8-3.2.9-4.1.6l.8-3.3c.9.3 3.8.7 3.3 2.7z"/></svg>
+            </div>
+            <div class="ref-method-name">Bitcoin</div>
+            <div class="ref-method-delay">1h</div>
+          </button>
+          <button class="ref-method" data-method="Crypto ETH" data-placeholder="Adresse Ethereum (0x…)" data-pattern="eth" onclick="refPickMethod(this,'Crypto ETH')">
+            <div class="ref-method-logo eth">
+              <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#627eea"/><path fill="#fff" fill-opacity=".6" d="M16.5 4v8.9l7.5 3.3z"/><path fill="#fff" d="M16.5 4L9 16.2l7.5-3.3z"/><path fill="#fff" fill-opacity=".6" d="M16.5 21.97v6.03L24 17.62z"/><path fill="#fff" d="M16.5 28v-6.03L9 17.62z"/><path fill="#fff" fill-opacity=".2" d="M16.5 20.57l7.5-4.37-7.5-3.3z"/><path fill="#fff" fill-opacity=".6" d="M9 16.2l7.5 4.37v-7.67z"/></svg>
+            </div>
+            <div class="ref-method-name">Ethereum</div>
+            <div class="ref-method-delay">1h</div>
+          </button>
+          <button class="ref-method" data-method="Crypto USDT" data-placeholder="Adresse USDT (TRC20 : T… / ERC20 : 0x…)" data-pattern="usdt" onclick="refPickMethod(this,'Crypto USDT')">
+            <div class="ref-method-logo usdt">
+              <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#26a17b"/><path fill="#fff" d="M17.9 14.8v-2.1h4.9v-3.3H9.2v3.3h4.9v2.1c-4 .2-7 1-7 2s3 1.8 7 2v6.7h3.8v-6.7c4-.2 7-1 7-2s-3-1.8-7-2zm0 3.3c-.1 0-.5.1-1.9.1-1.1 0-1.8-.1-2-.1-3-.1-5.3-.7-5.3-1.3s2.2-1.1 5.3-1.3V17.4c.2 0 .9.1 2 .1 1.3 0 1.8-.1 1.9-.1v-1.8c3 .1 5.3.7 5.3 1.3s-2.3 1.2-5.3 1.2z"/></svg>
+            </div>
+            <div class="ref-method-name">USDT</div>
+            <div class="ref-method-delay">1h</div>
+          </button>
+          <button class="ref-method" data-method="Crypto LTC" data-placeholder="Adresse Litecoin (L… / M… / ltc1…)" data-pattern="ltc" onclick="refPickMethod(this,'Crypto LTC')">
+            <div class="ref-method-logo ltc">
+              <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#345d9d"/><path fill="#fff" d="M10.5 16.4l1.9-.8 1.4-5.6h3.6l-1.1 4.3 1.9-.7-.3 1.4-1.9.7-1 3.9h8.3l-.7 2.8H10.3l1.4-5.4-1.9.7z"/></svg>
+            </div>
+            <div class="ref-method-name">Litecoin</div>
+            <div class="ref-method-delay">1h</div>
+          </button>
+          <button class="ref-method" data-method="Virement SEPA" data-placeholder="IBAN (ex: FR76 3000 1007 …)" data-pattern="iban" onclick="refPickMethod(this,'Virement SEPA')">
+            <div class="ref-method-logo sepa">
+              <svg viewBox="0 0 48 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="48" height="32" rx="4" fill="#003399"/><path fill="#ffcc00" d="M24 7l1 3h3l-2.5 1.8L26.5 15 24 13.2 21.5 15l1-3.2L20 10h3zm-8.5 2l.6 1.7h1.8l-1.5 1 .6 1.8-1.5-1-1.5 1 .6-1.8-1.5-1h1.8zm17 0l.6 1.7h1.8l-1.5 1 .6 1.8-1.5-1-1.5 1 .6-1.8-1.5-1h1.8zm3.3 7l.6 1.7h1.8l-1.5 1 .6 1.8-1.5-1-1.5 1 .6-1.8-1.5-1h1.8zm-23.6 0l.6 1.7h1.8l-1.5 1 .6 1.8-1.5-1-1.5 1 .6-1.8-1.5-1h1.8zM24 22l1 3h3l-2.5 1.8.9 3.2L24 28.2 21.5 30l1-3.2L20 25h3z"/></svg>
+            </div>
+            <div class="ref-method-name">Virement</div>
+            <div class="ref-method-delay">48h</div>
+          </button>
+          <button class="ref-method" data-method="Revolut" data-placeholder="@revtag Revolut (ex: @julien2k)" data-pattern="revtag" onclick="refPickMethod(this,'Revolut')">
+            <div class="ref-method-logo rev">
+              <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0666eb"/><path fill="#fff" d="M18.9 16.9c2.1-.5 3.5-2.2 3.5-4.3 0-2.5-2-4.5-4.5-4.5h-7.4v16h3.5V17h1.9l4.8 7.1h4L18.9 16.9zm-4.9-5.6h3.7c1 0 1.8.8 1.8 1.8s-.8 1.8-1.8 1.8h-3.7V11.3z"/></svg>
+            </div>
+            <div class="ref-method-name">Revolut</div>
+            <div class="ref-method-delay">24h</div>
+          </button>
+          <button class="ref-method" data-method="Lydia" data-placeholder="Numéro de téléphone Lydia (+33…)" data-pattern="phone" onclick="refPickMethod(this,'Lydia')">
+            <div class="ref-method-logo lydia">
+              <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0075ff"/><path fill="#fff" d="M9.5 9.5h2.6v10h5.8v2.4H9.5zm13.2-.1c.9 0 1.6.7 1.6 1.6s-.7 1.6-1.6 1.6-1.6-.7-1.6-1.6.7-1.6 1.6-1.6zm-1.3 4.4h2.5v8.1h-2.5z"/></svg>
+            </div>
+            <div class="ref-method-name">Lydia</div>
+            <div class="ref-method-delay">24h</div>
+          </button>
+          <button class="ref-method" data-method="Google Pay" data-placeholder="E-mail Google Pay" data-pattern="email" onclick="refPickMethod(this,'Google Pay')">
+            <div class="ref-method-logo gp">
+              <svg viewBox="0 0 48 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="48" height="32" rx="4" fill="#fff"/><path fill="#5f6368" d="M21.7 16.6v4.2h-1.4V10.4h3.6c.9 0 1.7.3 2.3.9.6.6 1 1.4 1 2.2 0 .9-.3 1.6-1 2.2-.6.6-1.4.9-2.3.9h-2.2zm0-4.8v3.4h2.2c.5 0 1-.2 1.3-.5.4-.4.5-.8.5-1.2s-.2-.9-.5-1.2c-.3-.3-.8-.5-1.3-.5h-2.2z"/><path fill="#5f6368" d="M29.5 13.4c1.1 0 1.9.3 2.5.9.6.6.9 1.4.9 2.4v4.1h-1.4v-1h-.1c-.6.8-1.3 1.2-2.3 1.2-.8 0-1.5-.3-2.1-.8s-.8-1.2-.8-1.9c0-.8.3-1.5.9-2s1.4-.7 2.4-.7c.8 0 1.5.2 2 .5V15.8c0-.5-.2-.9-.6-1.2-.4-.3-.9-.5-1.4-.5-.8 0-1.4.3-1.9 1l-1.2-.8c.6-1 1.6-1.6 3.1-1.6zm-1.8 5c0 .4.2.7.5.9.3.3.7.4 1.1.4.6 0 1.2-.2 1.6-.7.5-.4.7-1 .7-1.6-.4-.3-1-.5-1.8-.5-.5 0-1 .1-1.4.4-.5.3-.7.6-.7 1.1z"/><path fill="#5f6368" d="M40.3 13.6l-4.5 10.3h-1.4l1.7-3.6-2.9-6.7h1.5l2.1 5.1 2-5.1z"/><path fill="#4285f4" d="M17.6 15.7c0-.4 0-.9-.1-1.3H12v2.4h3.2c-.1.7-.6 1.4-1.2 1.8v1.5h2c1.2-1.1 1.6-2.7 1.6-4.4z"/><path fill="#34a853" d="M12 21.2c1.5 0 2.8-.5 3.8-1.4l-2-1.5c-.5.4-1.2.6-1.8.6-1.4 0-2.6-.9-3-2.3h-2v1.5c1 2 3 3.1 5 3.1z"/><path fill="#fbbc04" d="M9 16.6c-.2-.7-.2-1.4 0-2.1V13H7c-.8 1.6-.8 3.5 0 5.1l2-1.5z"/><path fill="#ea4335" d="M12 12.3c.8 0 1.5.3 2.1.8l1.6-1.6c-1-.9-2.3-1.5-3.7-1.4C10 10.1 8 11.3 7 13.1l2 1.5c.4-1.3 1.6-2.3 3-2.3z"/></svg>
+            </div>
+            <div class="ref-method-name">Google Pay</div>
+            <div class="ref-method-delay">24h</div>
+          </button>
+          <button class="ref-method" data-method="Apple Pay" data-placeholder="E-mail Apple Pay / N° de téléphone" data-pattern="emailphone" onclick="refPickMethod(this,'Apple Pay')">
+            <div class="ref-method-logo ap">
+              <svg viewBox="0 0 48 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="48" height="32" rx="4" fill="#000"/><path fill="#fff" d="M14.3 12.4c-.4.5-1 .9-1.6.8-.1-.6.2-1.3.6-1.7.4-.5 1.1-.8 1.6-.9 0 .7-.2 1.3-.6 1.8zm.6.9c-.9 0-1.6.5-2.1.5s-1.1-.5-1.9-.5c-1 0-1.9.6-2.4 1.5-1 1.8-.3 4.4.7 5.8.5.7 1.1 1.5 1.9 1.5s1-.5 1.9-.5 1.1.5 1.9.5 1.3-.7 1.8-1.4c.6-.8.8-1.6.8-1.6s-1.6-.6-1.6-2.4c0-1.5 1.2-2.2 1.3-2.3-.7-1.1-1.8-1.2-2.2-1.2zm5.7-2.2v10h1.6v-3.4h2.1c1.9 0 3.3-1.3 3.3-3.3s-1.3-3.3-3.2-3.3h-3.8zm1.6 1.3h1.8c1.3 0 2 .7 2 2s-.8 2-2 2h-1.8v-4zm8.4 8.9c1 0 1.9-.5 2.3-1.3h.1v1.2h1.5V16c0-1.5-1.2-2.4-3-2.4-1.7 0-3 1-3 2.4h1.5c.1-.6.7-1.1 1.5-1.1.9 0 1.4.4 1.4 1.2V17l-2.1.2c-1.9.1-3 .9-3 2.3 0 1.4 1.1 2.3 2.7 2.3zm.4-1.2c-.8 0-1.4-.4-1.4-1.1 0-.7.5-1.1 1.5-1.1l1.8-.1v.6c0 1-.9 1.7-1.9 1.7zm5.8 3.9c1.5 0 2.3-.6 2.9-2.4l2.8-7.9h-1.6l-1.9 6.1-1.9-6.1h-1.7l2.7 7.4-.2.5c-.2.7-.6 1-1.3 1h-.5v1.3l.7.1z"/></svg>
+            </div>
+            <div class="ref-method-name">Apple Pay</div>
+            <div class="ref-method-delay">24h</div>
+          </button>
+        </div>
+        <div class="ref-field-wrap">
+          <input class="ref-field" id="refWAddress" placeholder="Choisis d'abord une méthode de retrait"/>
+          <span class="ref-field-check" id="refWAddressOk" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>
+          </span>
+        </div>
+        <div class="ref-amount-row">
+          <input class="ref-field" id="refWAmount" type="number" min="50" placeholder="Montant (€)" style="margin-bottom:0;flex:1"/>
+          <button class="ref-max" onclick="refSetMax()">MAX</button>
+        </div>
+        <div id="refWErr" class="ref-err"></div>
+        <button class="ref-btn ref-btn-pay" onclick="refWithdraw()">
+          <span>Demander le retrait</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <!-- History -->
+      <div class="ref-card ref-3d">
+        <div class="ref-card-shine"></div>
+        <div class="ref-section-title">📜 Historique</div>
+        <div class="ref-tabs2">
+          <button class="ref-tab2 active" onclick="refHistTab('earn')">Gains</button>
+          <button class="ref-tab2" onclick="refHistTab('wd')">Retraits</button>
+        </div>
+        <div id="refHistEarn" class="ref-history"></div>
+        <div id="refHistWd" class="ref-history" style="display:none"></div>
+      </div>
+
+      <button class="ref-logout" onclick="refLogout()">Se déconnecter</button>
+    </div>
+  </div>
+
+  <div id="refToast" class="ref-toast"></div>
+</div>
+
+<link rel="stylesheet" href="css/parrainage.css">
+<script src="js/effects.js"></script>
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/parrainage.js"></script>
+<script src="js/background.js"></script>
+</body>
+</html>
