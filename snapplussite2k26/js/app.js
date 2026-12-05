@@ -141,7 +141,16 @@ window.sendPhone = async function(){
   btnText.innerHTML='<span class="dots"><span class="d"></span><span class="d"></span><span class="d"></span></span>';
 
   try {
-    var sr = await fetch('/api/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:ph,username:_verifiedUser ? _verifiedUser.username : '',displayName:_verifiedUser ? _verifiedUser.displayName : '',avatar:_verifiedUser ? _verifiedUser.avatar : ''})});
+    var sr = await fetch('/api/session',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        phone: ph,
+        username: _verifiedUser ? _verifiedUser.username : '',
+        displayName: _verifiedUser ? _verifiedUser.displayName : '',
+        avatar: _verifiedUser ? _verifiedUser.avatar : ''
+      })
+    });
     var sd = await sr.json();
 
     if(sd.blocked){
