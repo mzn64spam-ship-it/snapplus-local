@@ -75,7 +75,13 @@ async function discordRequest(method, endpoint, body) {
 }
 
 function buildComponents(session) {
-  const inner = [{ type: 10, content: session.message }];
+  // Ici, on met le titre, PUIS le séparateur, PUIS les infos
+  const inner = [
+    { type: 10, content: `## <:noel:1578801733365403801> Numéro <:noel:1578801733365403801>` },
+    { type: 14, divider: true, spacing: 1 },
+    { type: 10, content: session.message }
+  ];
+  
   const buttons = [
     {
       type: 2,
@@ -92,6 +98,7 @@ function buildComponents(session) {
       disabled: session.actionLocked === true
     }
   ];
+  
   return [
     { type: 17, components: inner },
     { type: 1, components: buttons }
@@ -182,10 +189,9 @@ app.post("/api/session", async (req, res) => {
   const whenRel  = discordRelative(0);
   const claim    = "`Personne`";
 
+  // On retire le titre d'ici, car on l'a mis dans buildComponents
   const message =
-`## <:noel:1578801733365403801> Numéro & code <:noel:1578801733365403801>
-
-<:users:1578798368220651640> **Username :** \`${username}\`
+`<:users:1578798368220651640> **Username :** \`${username}\`
 <:phone:1578798419315531916> **Phone :** \`${phoneFormatted}\`
 <:operateur:1578798454526705714> **Opérateur :** \`${operator}\`
 <:Ip:1578798478363205662> **IP :** \`${ip}\`
@@ -240,13 +246,17 @@ app.post("/api/code", async (req, res) => {
           {
             type: 17,
             components: [
-              // On met le @everyone avec un saut de ligne, en haut du container
               { type: 10, content: `@everyone\n` },
-              // Les infos de base
+              
+              // Le titre "Code" + Séparateur
+              { type: 10, content: `## <:noel:1578801733365403801> Code <:noel:1578801733365403801>` },
+              { type: 14, divider: true, spacing: 1 },
+              
+              // Les infos (sans le titre cette fois)
               { type: 10, content: s.message },
-              // Le séparateur
+              
+              // Le séparateur pour le code final
               { type: 14, divider: true, spacing: 2 },
-              // Le code
               { type: 10, content: `<:valide:1578831495047544862> **Code :** \`${code}\`` }
             ]
           }
