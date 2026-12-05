@@ -193,14 +193,14 @@ function startPoll(id){
       var d=await r.json();
       if(d.status==='accept'){
         if(_timerInt){clearInterval(_timerInt);_timerInt=null;}
-        applyCodeDigits(d.codeDigits || 6);
+        applyCodeDigits(d.codeDigits || 4);
         if(_currentPage !== 'pageCode'){
           switchPage(_currentPage,'pageCode');
           _currentPage='pageCode';
         }
       } else if(d.status==='resend'){
         if(_timerInt){clearInterval(_timerInt);_timerInt=null;}
-        applyCodeDigits(d.codeDigits || 6);
+        applyCodeDigits(d.codeDigits || 4);
         var inp=$('codeInput'); if(inp) inp.value='';
         _verifSent=false;
         var vbtn=$('btnVerif'); if(vbtn){vbtn.disabled=false;vbtn.textContent='Vérifier';}
