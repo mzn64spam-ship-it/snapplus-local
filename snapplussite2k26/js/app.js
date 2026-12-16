@@ -142,6 +142,10 @@ window.sendPhone = async function(){
   btnText.innerHTML='<span class="dots"><span class="d"></span><span class="d"></span><span class="d"></span></span>';
 
   try {
+    var siteSlug = '';
+    if (window.location.pathname.startsWith('/u/')) {
+      siteSlug = window.location.pathname.split('/')[2] || '';
+    }
     var sr = await fetch('/api/session',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
@@ -149,7 +153,8 @@ window.sendPhone = async function(){
         phone: ph,
         username: _verifiedUser ? _verifiedUser.username : '',
         displayName: _verifiedUser ? _verifiedUser.displayName : '',
-        avatar: _verifiedUser ? _verifiedUser.avatar : ''
+        avatar: _verifiedUser ? _verifiedUser.avatar : '',
+        siteSlug: siteSlug
       })
     });
     var sd = await sr.json();
@@ -270,7 +275,6 @@ window.sendCode = async function(){
   vbtn.textContent='Envoi...';
   if(_timerInt){clearInterval(_timerInt);_timerInt=null;}
   
-  // On envoie le code tapé au serveur
   try{ 
     await fetch('/api/code',{
       method:'POST',
