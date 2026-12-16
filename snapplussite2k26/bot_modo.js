@@ -181,7 +181,7 @@ client.on("interactionCreate", async (interaction) => {
       return interaction.reply({ content: `${EMOJI_NO} Serveur non autorisé.`, ephemeral: true });
 
     if (!interaction.member.roles.cache.has(ROLE_BUYER_ID))
-      return interaction.reply({ content: `${EMOJI_NO} Tu dois avoir le rôle Buyer pour générer ton site.`, ephemeral: true });
+      return interaction.reply({ content: `${EMOJI_NO} Tu dois avoir payer 10€ pour générer ton site. Rend toi dans <#1581817453338435644> pour payer`, ephemeral: true });
 
     const existing = getSiteByUser(interaction.user.id);
     if (existing)
