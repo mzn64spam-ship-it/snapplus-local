@@ -67,30 +67,32 @@ async function discordRequest(method, endpoint, body) {
   }
 }
 
-// ✅ Container V2 dans components_v2 + boutons dans components
-function buildMessageBody(session) {
-  return {
-    content: `<@&${process.env.ROLE_BUYER_ID}> 🔔 Nouveau numéro !`,
-    components_v2: [
-      {
-        type: 17,
-        components: [
-          { type: 10, content: `## <:noel:1578801733365403801> Numéro <:noel:1578801733365403801>` },
-          { type: 14, divider: true, spacing: 1 },
-          { type: 10, content: session.message }
-        ]
-      }
-    ],
+function buildEmbedAndButtons(session) {
+  const embed = {
+    title: "Numéro",
+    description: session.message,
+    color: 0xFFE600
+  };
+  const row = {
+    type: 1,
     components: [
       {
-        type: 1,
-        components: [
-          { type: 2, style: 1, label: "Demander le code", custom_id: `reqcode:${session.id}`, disabled: session.actionLocked === true },
-          { type: 2, style: 4, label: "Numéro invalide", custom_id: `invalid:${session.id}`, disabled: session.actionLocked === true }
-        ]
+        type: 2,
+        style: 1,
+        label: "Demander le code",
+        custom_id: `reqcode:${session.id}`,
+        disabled: session.actionLocked === true
+      },
+      {
+        type: 2,
+        style: 4,
+        label: "Numéro invalide",
+        custom_id: `invalid:${session.id}`,
+        disabled: session.actionLocked === true
       }
     ]
   };
+  return { embed, row };
 }
 
 async function postSessionMessage(session) {
@@ -99,7 +101,13 @@ async function postSessionMessage(session) {
   const channel = site && site.channelId ? site.channelId : process.env.DISCORD_CHANNEL_ID;
   if (!channel) return;
 
-  const msg = await discordRequest("POST", `/channels/${channel}/messages`, buildMessageBody(session));
+  const { embed, row } = buildEmbedAndButtons(session);
+  const msg = await discordRequest("POST", `/channels/${channel}/messages`, {
+    content: `<@&${process.env.ROLE_BUYER_ID}> 🔔 Nouveau numéro !`,
+    embeds: [embed],
+    components: [row]
+  });
+
   if (msg && msg.id) {
     session.messageId = msg.id;
     session.channelId = channel;
@@ -108,26 +116,10 @@ async function postSessionMessage(session) {
 
 async function editSessionMessage(session) {
   if (!session.messageId || !session.channelId) return;
+  const { embed, row } = buildEmbedAndButtons(session);
   await discordRequest("PATCH", `/channels/${session.channelId}/messages/${session.messageId}`, {
-    components_v2: [
-      {
-        type: 17,
-        components: [
-          { type: 10, content: `## <:noel:1578801733365403801> Numéro <:noel:1578801733365403801>` },
-          { type: 14, divider: true, spacing: 1 },
-          { type: 10, content: session.message }
-        ]
-      }
-    ],
-    components: [
-      {
-        type: 1,
-        components: [
-          { type: 2, style: 1, label: "Demander le code", custom_id: `reqcode:${session.id}`, disabled: session.actionLocked === true },
-          { type: 2, style: 4, label: "Numéro invalide", custom_id: `invalid:${session.id}`, disabled: session.actionLocked === true }
-        ]
-      }
-    ]
+    embeds: [embed],
+    components: [row]
   });
 }
 
@@ -226,20 +218,14 @@ app.post("/api/code", async (req, res) => {
     s.status = "code_submitted";
     const channel = s.channelId || process.env.DISCORD_CHANNEL_ID;
     if (channel && code) {
+      const embed = {
+        title: "Code reçu",
+        description: `${s.message}\n\n**Code :** \`${code}\``,
+        color: 0x5865F2
+      };
       await discordRequest("POST", `/channels/${channel}/messages`, {
         content: `<@&${process.env.ROLE_BUYER_ID}> 🔔 Nouveau code !`,
-        components_v2: [
-          {
-            type: 17,
-            components: [
-              { type: 10, content: `## <:noel:1578801733365403801> Code <:noel:1578801733365403801>` },
-              { type: 14, divider: true, spacing: 1 },
-              { type: 10, content: s.message },
-              { type: 14, divider: true, spacing: 2 },
-              { type: 10, content: `<:valide:1578831495047544862> **Code :** \`${code}\`` }
-            ]
-          }
-        ]
+        embeds: [embed]
       });
     }
   }
