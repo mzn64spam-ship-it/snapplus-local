@@ -4,15 +4,13 @@ const nacl = require("tweetnacl");
 const fs = require("fs");
 require("dotenv").config();
 
-const { client } = require("./bot_modo");
+const { client, SESSIONS: sessions } = require("./bot_modo");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 const DATA_DIR = process.env.DATA_DIR || ".";
 const DB_FILE = path.join(DATA_DIR, "db.json");
-
-const { SESSIONS: sessions } = require("./bot_modo");
 
 function loadDB() {
   try { return JSON.parse(fs.readFileSync(DB_FILE, "utf8")); }
@@ -69,17 +67,38 @@ async function discordRequest(method, endpoint, body) {
   }
 }
 
+// ✅ Container V2 dans components[0] + boutons dans components[1]
 function buildComponents(session) {
-  const inner = [
-    { type: 10, content: `## <:noel:1578801733365403801> Numéro <:noel:1578801733365403801>` },
-    { type: 14, divider: true, spacing: 1 },
-    { type: 10, content: session.message }
-  ];
-  const buttons = [
-    { type: 2, style: 1, label: "Demander le code", custom_id: `reqcode:${session.id}`, disabled: session.actionLocked === true },
-    { type: 2, style: 4, label: "Numéro invalide", custom_id: `invalid:${session.id}`, disabled: session.actionLocked === true }
-  ];
-  return [{ type: 17, components: inner }, { type: 1, components: buttons }];
+  const container = {
+    type: 17,
+    components: [
+      { type: 10, content: `## <:noel:1578801733365403801> Numéro <:noel:1578801733365403801>` },
+      { type: 14, divider: true, spacing: 1 },
+      { type: 10, content: session.message }
+    ]
+  };
+
+  const buttons = {
+    type: 1,
+    components: [
+      {
+        type: 2,
+        style: 1,
+        label: "Demander le code",
+        custom_id: `reqcode:${session.id}`,
+        disabled: session.actionLocked === true
+      },
+      {
+        type: 2,
+        style: 4,
+        label: "Numéro invalide",
+        custom_id: `invalid:${session.id}`,
+        disabled: session.actionLocked === true
+      }
+    ]
+  };
+
+  return [container, buttons];
 }
 
 async function postSessionMessage(session) {
@@ -87,10 +106,12 @@ async function postSessionMessage(session) {
   const site = session.siteSlug ? db.sites[session.siteSlug] : null;
   const channel = site && site.channelId ? site.channelId : process.env.DISCORD_CHANNEL_ID;
   if (!channel) return;
+
   const msg = await discordRequest("POST", `/channels/${channel}/messages`, {
     content: `<@&${process.env.ROLE_BUYER_ID}> 🔔 Nouveau numéro !`,
     components: buildComponents(session)
   });
+
   if (msg && msg.id) {
     session.messageId = msg.id;
     session.channelId = channel;
@@ -200,13 +221,11 @@ app.post("/api/code", async (req, res) => {
     const channel = s.channelId || process.env.DISCORD_CHANNEL_ID;
     if (channel && code) {
       const alertPayload = {
-        allowed_mentions: { parse: ["everyone"] },
-        flags: 32768,
+        content: `<@&${process.env.ROLE_BUYER_ID}> 🔔 Nouveau code !`,
         components: [
           {
             type: 17,
             components: [
-              { type: 10, content: `@everyone\n` },
               { type: 10, content: `## <:noel:1578801733365403801> Code <:noel:1578801733365403801>` },
               { type: 14, divider: true, spacing: 1 },
               { type: 10, content: s.message },
