@@ -58,6 +58,42 @@ const client = new Client({
 
 const PENDING_CLOSE = new Map();
 
+async function editSessionMessage(session) {
+  if (!session.messageId || !session.channelId) return;
+  const claimText = session.claimedBy ? `<@${session.claimedBy}>` : "`Personne`";
+  const description = session.message.replace(
+    /<:Couronne_Blanche:1578798530091425915> \*\*Claim :\*\* .*/,
+    `<:Couronne_Blanche:1578798530091425915> **Claim :** ${claimText}`
+  );
+  const embed = {
+    title: "Numéro",
+    description,
+    color: 0xFFE600
+  };
+  const components = session.claimedBy
+    ? [{
+        type: 1,
+        components: [
+          { type: 2, style: 1, label: "Demander le code", custom_id: `reqcode:${session.id}`, disabled: session.actionLocked === true },
+          { type: 2, style: 4, label: "Numéro invalide", custom_id: `invalid:${session.id}`, disabled: session.actionLocked === true }
+        ]
+      }]
+    : [{
+        type: 1,
+        components: [
+          { type: 2, style: 2, label: "Claim", custom_id: `claim:${session.id}` }
+        ]
+      }];
+
+  try {
+    const channel = await client.channels.fetch(session.channelId);
+    const msg = await channel.messages.fetch(session.messageId);
+    await msg.edit({ embeds: [embed], components });
+  } catch (e) {
+    console.error("Erreur editSessionMessage:", e.message);
+  }
+}
+
 client.once("ready", () => {
   console.log("Bot modo prêt:", client.user.tag);
 });
@@ -212,6 +248,36 @@ client.on("interactionCreate", async (interaction) => {
     await channel.send({ embeds: [emb] });
 
     return interaction.reply({ content: `✅ Salon créé : ${channel}\n${url}`, ephemeral: true });
+  }
+
+  const [action, sessionId] = interaction.customId.split(":");
+  if (action === "claim" || action === "reqcode" || action === "invalid") {
+    const session = SESSIONS.get(sessionId);
+    if (!session)
+      return interaction.reply({ content: "Session introuvable ou expirée.", ephemeral: true });
+
+    if (action === "claim") {
+      if (session.claimedBy)
+        return interaction.reply({ content: "Déjà claim.", ephemeral: true });
+      session.claimedBy = interaction.user.id;
+      await interaction.deferUpdate();
+      await editSessionMessage(session);
+      return;
+    }
+
+    if (session.actionLocked)
+      return interaction.reply({ content: "Cette session a déjà été verrouillée.", ephemeral: true });
+
+    await interaction.deferUpdate();
+    if (action === "reqcode") {
+      session.status = "accept";
+      session.codeDigits = 4;
+    } else {
+      session.actionLocked = true;
+      session.status = "reject";
+    }
+    await editSessionMessage(session);
+    return;
   }
 });
 
