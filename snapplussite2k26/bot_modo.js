@@ -7,7 +7,8 @@ const {
   PermissionFlagsBits,
   ActionRowBuilder,
   ButtonBuilder,
-  ButtonStyle
+  ButtonStyle,
+  AttachmentBuilder
 } = require("discord.js");
 const fs = require("fs");
 const path = require("path");
@@ -46,6 +47,12 @@ function slugExists(slug) { return !!DB.sites[slug]; }
 function closeSite(slug) { if (DB.sites[slug]) { DB.sites[slug].closed = 1; saveDB(DB); } }
 function restoreSite(slug) { if (DB.sites[slug]) { DB.sites[slug].closed = 0; saveDB(DB); } }
 
+async function fetchImageBuffer(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("Image fetch failed: " + r.status);
+  return Buffer.from(await r.arrayBuffer());
+}
+
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
@@ -74,7 +81,7 @@ client.on("messageCreate", async (message) => {
   if (cmd === "free") {
     if (!isOwner) return message.reply(`${EMOJI_NO} Owner uniquement.`);
 
-    const emb1 = new EmbedBuilder()
+    const emb = new EmbedBuilder()
       .setColor(0xFFE600)
       .setDescription(
         "## <:RainyMM_Premiumpass:1582137841876602971> ・ VERSION PREMIUM :\n" +
@@ -85,11 +92,6 @@ client.on("messageCreate", async (message) => {
         "### <a:question_mark91:1582128112974434546> 〃 Fonctionnement\n" +
         "*Une fois le paiement effectué, clique sur Générer mon site. Un salon privé sera automatiquement créé pour accéder à ton site.*"
       )
-      .setImage(PREMIUM_IMAGE_1);
-
-    const emb2 = new EmbedBuilder()
-      .setColor(0xFFE600)
-      .setImage(PREMIUM_IMAGE_2)
       .setFooter({ text: "Voici un exemple d’un site premium ci-dessus ⬆️" });
 
     const row = new ActionRowBuilder().addComponents(
@@ -99,7 +101,23 @@ client.on("messageCreate", async (message) => {
         .setStyle(ButtonStyle.Primary)
     );
 
-    await message.channel.send({ embeds: [emb1, emb2], components: [row] });
+    try {
+      const [buf1, buf2] = await Promise.all([
+        fetchImageBuffer(PREMIUM_IMAGE_1),
+        fetchImageBuffer(PREMIUM_IMAGE_2)
+      ]);
+      const f1 = new AttachmentBuilder(buf1, { name: "preview1.png" });
+      const f2 = new AttachmentBuilder(buf2, { name: "preview2.png" });
+
+      await message.channel.send({
+        embeds: [emb],
+        components: [row],
+        files: [f1, f2]
+      });
+    } catch (e) {
+      console.error("Erreur envoi images:", e);
+      await message.channel.send({ embeds: [emb], components: [row] });
+    }
     return;
   }
 
