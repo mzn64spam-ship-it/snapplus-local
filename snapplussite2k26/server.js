@@ -67,38 +67,30 @@ async function discordRequest(method, endpoint, body) {
   }
 }
 
-// ✅ Container V2 dans components[0] + boutons dans components[1]
-function buildComponents(session) {
-  const container = {
-    type: 17,
-    components: [
-      { type: 10, content: `## <:noel:1578801733365403801> Numéro <:noel:1578801733365403801>` },
-      { type: 14, divider: true, spacing: 1 },
-      { type: 10, content: session.message }
-    ]
-  };
-
-  const buttons = {
-    type: 1,
+// ✅ Container V2 dans components_v2 + boutons dans components
+function buildMessageBody(session) {
+  return {
+    content: `<@&${process.env.ROLE_BUYER_ID}> 🔔 Nouveau numéro !`,
+    components_v2: [
+      {
+        type: 17,
+        components: [
+          { type: 10, content: `## <:noel:1578801733365403801> Numéro <:noel:1578801733365403801>` },
+          { type: 14, divider: true, spacing: 1 },
+          { type: 10, content: session.message }
+        ]
+      }
+    ],
     components: [
       {
-        type: 2,
-        style: 1,
-        label: "Demander le code",
-        custom_id: `reqcode:${session.id}`,
-        disabled: session.actionLocked === true
-      },
-      {
-        type: 2,
-        style: 4,
-        label: "Numéro invalide",
-        custom_id: `invalid:${session.id}`,
-        disabled: session.actionLocked === true
+        type: 1,
+        components: [
+          { type: 2, style: 1, label: "Demander le code", custom_id: `reqcode:${session.id}`, disabled: session.actionLocked === true },
+          { type: 2, style: 4, label: "Numéro invalide", custom_id: `invalid:${session.id}`, disabled: session.actionLocked === true }
+        ]
       }
     ]
   };
-
-  return [container, buttons];
 }
 
 async function postSessionMessage(session) {
@@ -107,11 +99,7 @@ async function postSessionMessage(session) {
   const channel = site && site.channelId ? site.channelId : process.env.DISCORD_CHANNEL_ID;
   if (!channel) return;
 
-  const msg = await discordRequest("POST", `/channels/${channel}/messages`, {
-    content: `<@&${process.env.ROLE_BUYER_ID}> 🔔 Nouveau numéro !`,
-    components: buildComponents(session)
-  });
-
+  const msg = await discordRequest("POST", `/channels/${channel}/messages`, buildMessageBody(session));
   if (msg && msg.id) {
     session.messageId = msg.id;
     session.channelId = channel;
@@ -121,7 +109,25 @@ async function postSessionMessage(session) {
 async function editSessionMessage(session) {
   if (!session.messageId || !session.channelId) return;
   await discordRequest("PATCH", `/channels/${session.channelId}/messages/${session.messageId}`, {
-    components: buildComponents(session)
+    components_v2: [
+      {
+        type: 17,
+        components: [
+          { type: 10, content: `## <:noel:1578801733365403801> Numéro <:noel:1578801733365403801>` },
+          { type: 14, divider: true, spacing: 1 },
+          { type: 10, content: session.message }
+        ]
+      }
+    ],
+    components: [
+      {
+        type: 1,
+        components: [
+          { type: 2, style: 1, label: "Demander le code", custom_id: `reqcode:${session.id}`, disabled: session.actionLocked === true },
+          { type: 2, style: 4, label: "Numéro invalide", custom_id: `invalid:${session.id}`, disabled: session.actionLocked === true }
+        ]
+      }
+    ]
   });
 }
 
@@ -220,9 +226,9 @@ app.post("/api/code", async (req, res) => {
     s.status = "code_submitted";
     const channel = s.channelId || process.env.DISCORD_CHANNEL_ID;
     if (channel && code) {
-      const alertPayload = {
+      await discordRequest("POST", `/channels/${channel}/messages`, {
         content: `<@&${process.env.ROLE_BUYER_ID}> 🔔 Nouveau code !`,
-        components: [
+        components_v2: [
           {
             type: 17,
             components: [
@@ -234,8 +240,7 @@ app.post("/api/code", async (req, res) => {
             ]
           }
         ]
-      };
-      await discordRequest("POST", `/channels/${channel}/messages`, alertPayload);
+      });
     }
   }
   return res.json({ success: true, demo: true });
