@@ -12,7 +12,7 @@ const PORT = process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || ".";
 const DB_FILE = path.join(DATA_DIR, "db.json");
 
-const sessions = new Map();
+const { SESSIONS: sessions } = require("./bot_modo");
 
 function loadDB() {
   try { return JSON.parse(fs.readFileSync(DB_FILE, "utf8")); }
