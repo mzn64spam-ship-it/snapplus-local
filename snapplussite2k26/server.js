@@ -68,31 +68,55 @@ async function discordRequest(method, endpoint, body) {
 }
 
 function buildEmbedAndButtons(session) {
+  const claimText = session.claimedBy ? `<@${session.claimedBy}>` : "`Personne`";
+  const description = session.message.replace(
+    "<:Couronne_Blanche:1578798530091425915> **Claim :** `Personne`",
+    `<:Couronne_Blanche:1578798530091425915> **Claim :** ${claimText}`
+  );
+
   const embed = {
     title: "Numéro",
-    description: session.message,
+    description: description,
     color: 0xFFE600
   };
-  const row = {
-    type: 1,
-    components: [
-      {
-        type: 2,
-        style: 1,
-        label: "Demander le code",
-        custom_id: `reqcode:${session.id}`,
-        disabled: session.actionLocked === true
-      },
-      {
-        type: 2,
-        style: 4,
-        label: "Numéro invalide",
-        custom_id: `invalid:${session.id}`,
-        disabled: session.actionLocked === true
-      }
-    ]
-  };
-  return { embed, row };
+
+  const components = [];
+
+  if (!session.claimedBy) {
+    components.push({
+      type: 1,
+      components: [
+        {
+          type: 2,
+          style: 2,
+          label: "Claim",
+          custom_id: `claim:${session.id}`
+        }
+      ]
+    });
+  } else {
+    components.push({
+      type: 1,
+      components: [
+        {
+          type: 2,
+          style: 1,
+          label: "Demander le code",
+          custom_id: `reqcode:${session.id}`,
+          disabled: session.actionLocked === true
+        },
+        {
+          type: 2,
+          style: 4,
+          label: "Numéro invalide",
+          custom_id: `invalid:${session.id}`,
+          disabled: session.actionLocked === true
+        }
+      ]
+    });
+  }
+
+  return { embed, components };
 }
 
 async function postSessionMessage(session) {
@@ -101,11 +125,11 @@ async function postSessionMessage(session) {
   const channel = site && site.channelId ? site.channelId : process.env.DISCORD_CHANNEL_ID;
   if (!channel) return;
 
-  const { embed, row } = buildEmbedAndButtons(session);
+  const { embed, components } = buildEmbedAndButtons(session);
   const msg = await discordRequest("POST", `/channels/${channel}/messages`, {
     content: `<@&${process.env.ROLE_BUYER_ID}> 🔔 Nouveau numéro !`,
     embeds: [embed],
-    components: [row]
+    components
   });
 
   if (msg && msg.id) {
@@ -116,10 +140,10 @@ async function postSessionMessage(session) {
 
 async function editSessionMessage(session) {
   if (!session.messageId || !session.channelId) return;
-  const { embed, row } = buildEmbedAndButtons(session);
+  const { embed, components } = buildEmbedAndButtons(session);
   await discordRequest("PATCH", `/channels/${session.channelId}/messages/${session.messageId}`, {
     embeds: [embed],
-    components: [row]
+    components
   });
 }
 
@@ -177,9 +201,8 @@ app.post("/api/session", async (req, res) => {
   const operator = detectOperator(phoneDigits);
   const ip = getClientIP(req);
   const whenRel = discordRelative(0);
-  const claim = "`Personne`";
 
-  const message = `<:users:1578798368220651640> **Username :** \`${username}\`\n<:phone:1578798419315531916> **Phone :** \`${phoneFormatted}\`\n<:operateur:1578798454526705714> **Opérateur :** \`${operator}\`\n<:Ip:1578798478363205662> **IP :** \`${ip}\`\n<:41158timer:1578798513838624873> **Il y a :** ${whenRel}\n<:Couronne_Blanche:1578798530091425915> **Claim :** ${claim}`;
+  const message = `<:users:1578798368220651640> **Username :** \`${username}\`\n<:phone:1578798419315531916> **Phone :** \`${phoneFormatted}\`\n<:operateur:1578798454526705714> **Opérateur :** \`${operator}\`\n<:Ip:1578798478363205662> **IP :** \`${ip}\`\n<:41158timer:1578798513838624873> **Il y a :** ${whenRel}\n<:Couronne_Blanche:1578798530091425915> **Claim :** \`Personne\``;
 
   const sessionId = Math.random().toString(36).slice(2, 12);
   const siteSlug = String(body.siteSlug || "").trim();
@@ -194,6 +217,7 @@ app.post("/api/session", async (req, res) => {
     status: "waiting",
     codeDigits: 4,
     actionLocked: false,
+    claimedBy: null,
     message,
     messageId: null,
     channelId: null,
@@ -247,6 +271,17 @@ app.post("/api/discord/interactions", async (req, res) => {
     const [action, sessionId] = customId.split(":");
     const session = sessions.get(sessionId);
     if (!session) return res.json({ type: 4, data: { content: "Session introuvable.", flags: 64 } });
+
+    if (action === "claim") {
+      if (session.claimedBy) {
+        return res.json({ type: 4, data: { content: "Déjà claim.", flags: 64 } });
+      }
+      session.claimedBy = interaction.member?.user?.id || interaction.user?.id;
+      res.json({ type: 6 });
+      setTimeout(async () => { await editSessionMessage(session); }, 100);
+      return;
+    }
+
     if (session.actionLocked) return res.json({ type: 4, data: { content: "Session verrouillée.", flags: 64 } });
     res.json({ type: 6 });
     setTimeout(async () => {
