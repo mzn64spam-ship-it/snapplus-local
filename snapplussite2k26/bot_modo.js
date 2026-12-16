@@ -22,9 +22,11 @@ const PUBLIC_URL = (process.env.PUBLIC_URL || "http://localhost:3000").replace(/
 
 const EMOJI_NO = "<a:non:1582453265532981378>";
 
-// ⚠️ Mets ici les 2 liens d'images pour l'embed premium
-const PREMIUM_IMAGE_1 = process.env.PREMIUM_IMAGE_1 || "https://media.discordapp.net/...image1.png";
-const PREMIUM_IMAGE_2 = process.env.PREMIUM_IMAGE_2 || "https://media.discordapp.net/...image2.png";
+const PREMIUM_IMAGE_1 =
+  "https://media.discordapp.net/attachments/1582235041281347697/1582843736587509860/F6F57962-0092-4584-8CB5-BE4C90C0AB5F.png?ex=6b24399a&is=6b22e81a&hm=7521e97af4e94f1f604d27e5d823896a350f7a20cc3ff4ee1cc099e6590e86cd&format=webp&quality=lossless&width=1280&height=724";
+
+const PREMIUM_IMAGE_2 =
+  "https://media.discordapp.net/attachments/1582235041281347697/1582843737032097873/3274DFE5-49FC-480C-9391-EA56A371A27D.png?ex=6b24399a&is=6b22e81a&hm=a25714c0201969a31f396f21f7a386221f9b97bd7d45247063e2ac68cd2e1e65&format=webp&quality=lossless&width=1280&height=722";
 
 const SESSIONS = new Map();
 
@@ -95,10 +97,8 @@ client.on("messageCreate", async (message) => {
 
     await message.channel.send({ embeds: [emb], components: [row] });
 
-    if (PREMIUM_IMAGE_2) {
-      const emb2 = new EmbedBuilder().setColor(0xFFE600).setImage(PREMIUM_IMAGE_2);
-      await message.channel.send({ embeds: [emb2] });
-    }
+    const emb2 = new EmbedBuilder().setColor(0xFFE600).setImage(PREMIUM_IMAGE_2);
+    await message.channel.send({ embeds: [emb2] });
     return;
   }
 
