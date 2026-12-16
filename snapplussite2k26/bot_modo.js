@@ -81,21 +81,6 @@ client.on("messageCreate", async (message) => {
   if (cmd === "free") {
     if (!isOwner) return message.reply(`${EMOJI_NO} Owner uniquement.`);
 
-    try {
-      const [buf1, buf2] = await Promise.all([
-        fetchImageBuffer(PREMIUM_IMAGE_1),
-        fetchImageBuffer(PREMIUM_IMAGE_2)
-      ]);
-      const f1 = new AttachmentBuilder(buf1, { name: "preview1.png" });
-      const f2 = new AttachmentBuilder(buf2, { name: "preview2.png" });
-
-      // Message 1 : les 2 photos en mode galerie (collées côte à côte)
-      await message.channel.send({ files: [f1, f2] });
-    } catch (e) {
-      console.error("Erreur envoi images:", e);
-    }
-
-    // Message 2 : l'embed texte + le bouton
     const emb = new EmbedBuilder()
       .setColor(0xFFE600)
       .setDescription(
@@ -113,7 +98,11 @@ client.on("messageCreate", async (message) => {
       new ButtonBuilder()
         .setCustomId("gen_site_btn")
         .setLabel("🌐 Générer mon site")
-        .setStyle(ButtonStyle.Primary)
+        .setStyle(ButtonStyle.Primary),
+      new ButtonBuilder()
+        .setCustomId("more_examples_btn")
+        .setLabel("📸 Plus d'exemples")
+        .setStyle(ButtonStyle.Secondary)
     );
 
     await message.channel.send({ embeds: [emb], components: [row] });
@@ -185,6 +174,25 @@ client.on("messageCreate", async (message) => {
 client.on("interactionCreate", async (interaction) => {
   if (!interaction.isButton()) return;
 
+  // Bouton Plus d'exemples
+  if (interaction.customId === "more_examples_btn") {
+    await interaction.deferReply();
+    try {
+      const [buf1, buf2] = await Promise.all([
+        fetchImageBuffer(PREMIUM_IMAGE_1),
+        fetchImageBuffer(PREMIUM_IMAGE_2)
+      ]);
+      const f1 = new AttachmentBuilder(buf1, { name: "exemple1.png" });
+      const f2 = new AttachmentBuilder(buf2, { name: "exemple2.png" });
+      await interaction.channel.send({ files: [f1, f2] });
+    } catch (e) {
+      console.error("Erreur envoi images:", e);
+    }
+    await interaction.deleteReply().catch(()=>{});
+    return;
+  }
+
+  // Bouton Générer mon site
   if (interaction.customId === "gen_site_btn") {
     if (interaction.guildId !== GUILD_ID)
       return interaction.reply({ content: `${EMOJI_NO} Serveur non autorisé.`, ephemeral: true });
