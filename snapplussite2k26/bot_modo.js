@@ -7,8 +7,7 @@ const {
   PermissionFlagsBits,
   ActionRowBuilder,
   ButtonBuilder,
-  ButtonStyle,
-  AttachmentBuilder
+  ButtonStyle
 } = require("discord.js");
 const fs = require("fs");
 const path = require("path");
@@ -46,12 +45,6 @@ function getSiteByChannel(channelId) { return Object.values(DB.sites).find(s => 
 function slugExists(slug) { return !!DB.sites[slug]; }
 function closeSite(slug) { if (DB.sites[slug]) { DB.sites[slug].closed = 1; saveDB(DB); } }
 function restoreSite(slug) { if (DB.sites[slug]) { DB.sites[slug].closed = 0; saveDB(DB); } }
-
-async function fetchImageBuffer(url) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error("Image fetch failed: " + r.status);
-  return Buffer.from(await r.arrayBuffer());
-}
 
 const client = new Client({
   intents: [
@@ -92,6 +85,7 @@ client.on("messageCreate", async (message) => {
         "### <a:question_mark91:1582128112974434546> 〃 Fonctionnement\n" +
         "*Une fois le paiement effectué, clique sur Générer mon site. Un salon privé sera automatiquement créé pour accéder à ton site.*"
       )
+      .setImage(PREMIUM_IMAGE_1)
       .setFooter({ text: "Voici un exemple d’un site premium ci-dessus ⬆️" });
 
     const row = new ActionRowBuilder().addComponents(
@@ -174,25 +168,16 @@ client.on("messageCreate", async (message) => {
 client.on("interactionCreate", async (interaction) => {
   if (!interaction.isButton()) return;
 
-  // Bouton Plus d'exemples
   if (interaction.customId === "more_examples_btn") {
-    await interaction.deferReply();
-    try {
-      const [buf1, buf2] = await Promise.all([
-        fetchImageBuffer(PREMIUM_IMAGE_1),
-        fetchImageBuffer(PREMIUM_IMAGE_2)
-      ]);
-      const f1 = new AttachmentBuilder(buf1, { name: "exemple1.png" });
-      const f2 = new AttachmentBuilder(buf2, { name: "exemple2.png" });
-      await interaction.channel.send({ files: [f1, f2] });
-    } catch (e) {
-      console.error("Erreur envoi images:", e);
-    }
+    await interaction.deferReply({ ephemeral: true });
+    const emb2 = new EmbedBuilder()
+      .setColor(0xFFE600)
+      .setImage(PREMIUM_IMAGE_2);
+    await interaction.channel.send({ embeds: [emb2] });
     await interaction.deleteReply().catch(()=>{});
     return;
   }
 
-  // Bouton Générer mon site
   if (interaction.customId === "gen_site_btn") {
     if (interaction.guildId !== GUILD_ID)
       return interaction.reply({ content: `${EMOJI_NO} Serveur non autorisé.`, ephemeral: true });
