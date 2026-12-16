@@ -95,7 +95,7 @@ client.on("messageCreate", async (message) => {
         .setStyle(ButtonStyle.Primary),
       new ButtonBuilder()
         .setCustomId("more_examples_btn")
-        .setLabel("📸 Plus d'exemples")
+        .setLabel("Plus d'exemples")
         .setStyle(ButtonStyle.Secondary)
     );
 
@@ -169,12 +169,10 @@ client.on("interactionCreate", async (interaction) => {
   if (!interaction.isButton()) return;
 
   if (interaction.customId === "more_examples_btn") {
-    await interaction.deferReply({ ephemeral: true });
     const emb2 = new EmbedBuilder()
       .setColor(0xFFE600)
       .setImage(PREMIUM_IMAGE_2);
-    await interaction.channel.send({ embeds: [emb2] });
-    await interaction.deleteReply().catch(()=>{});
+    await interaction.reply({ embeds: [emb2], ephemeral: true });
     return;
   }
 
