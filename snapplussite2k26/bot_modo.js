@@ -19,12 +19,13 @@ const GUILD_ID = process.env.GUILD_ID;
 const OWNER_ID = process.env.OWNER_ID;
 const ROLE_BUYER_ID = process.env.ROLE_BUYER_ID;
 const PUBLIC_URL = (process.env.PUBLIC_URL || "http://localhost:3000").replace(/\/$/, "");
-const DISCORD_CHANNEL_ID = process.env.DISCORD_CHANNEL_ID;
 
 const EMOJI_NO = "<a:non:1582453265532981378>";
-const FREE_IMAGE_URL = process.env.FREE_IMAGE_URL || "";
 
-// Sessions partagées avec server.js
+// ⚠️ Mets ici les 2 liens d'images pour l'embed premium
+const PREMIUM_IMAGE_1 = process.env.PREMIUM_IMAGE_1 || "https://media.discordapp.net/...image1.png";
+const PREMIUM_IMAGE_2 = process.env.PREMIUM_IMAGE_2 || "https://media.discordapp.net/...image2.png";
+
 const SESSIONS = new Map();
 
 function loadDB() {
@@ -70,25 +71,34 @@ client.on("messageCreate", async (message) => {
 
   if (cmd === "free") {
     if (!isOwner) return message.reply(`${EMOJI_NO} Owner uniquement.`);
+
     const emb = new EmbedBuilder()
       .setColor(0xFFE600)
       .setDescription(
-        "## <:blue_butterfly1:1582236036841345104> ・ VERSION GRATUITE\n\n" +
-        "### <a:website:1582128117311344670> 〃 Génère ton site gratuitement\n" +
-        "*Crée ton propre site web en 1 clic et profite pleinement de ton site depuis ton salon privé.*\n" +
+        "## <:RainyMM_Premiumpass:1582137841876602971> ・ VERSION PREMIUM :\n" +
+        "### <a:website:1582128117311344670> 〃 Génère ton site Premium\n" +
+        "*La version Premium promet une expérience améliorée, un design exclusif, une personnalisation complète et des fonctionnalités avancées.*\n" +
         "### <a:rocket_forge:1582128120893546607> 〃 Conditions d’accès\n" +
-        "- *Avoir le rôle Buyer.*\n" +
+        "- *L’accès à la version premium est fixé à 10€.*\n" +
         "### <a:question_mark91:1582128112974434546> 〃 Fonctionnement\n" +
-        "*Clique sur Générer mon site. Un salon privé sera automatiquement créé pour accéder à ton site.*"
-      );
-    if (FREE_IMAGE_URL) emb.setImage(FREE_IMAGE_URL);
+        "*Une fois le paiement effectué, clique sur Générer mon site. Un salon privé sera automatiquement créé pour accéder à ton site.*"
+      )
+      .setImage(PREMIUM_IMAGE_1)
+      .setFooter({ text: "Voici un exemple d’un site premium ci-dessus ⬆️" });
+
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId("gen_site_btn")
         .setLabel("🌐 Générer mon site")
         .setStyle(ButtonStyle.Primary)
     );
+
     await message.channel.send({ embeds: [emb], components: [row] });
+
+    if (PREMIUM_IMAGE_2) {
+      const emb2 = new EmbedBuilder().setColor(0xFFE600).setImage(PREMIUM_IMAGE_2);
+      await message.channel.send({ embeds: [emb2] });
+    }
     return;
   }
 
@@ -143,7 +153,7 @@ client.on("messageCreate", async (message) => {
       .setTitle("📖 Commandes disponibles")
       .setColor(0xFFE600)
       .setDescription([
-        "`+free` — Poste le panneau gratuit",
+        "`+free` — Poste le panneau premium",
         "`+close` — Supprime le ticket (5s)",
         "`+unclose` — Annule la suppression",
         "`+closesite` — Désactive le site du salon",
@@ -157,7 +167,6 @@ client.on("messageCreate", async (message) => {
 client.on("interactionCreate", async (interaction) => {
   if (!interaction.isButton()) return;
 
-  // Bouton Générer mon site
   if (interaction.customId === "gen_site_btn") {
     if (interaction.guildId !== GUILD_ID)
       return interaction.reply({ content: `${EMOJI_NO} Serveur non autorisé.`, ephemeral: true });
@@ -194,41 +203,6 @@ client.on("interactionCreate", async (interaction) => {
     await channel.send({ embeds: [emb] });
 
     return interaction.reply({ content: `✅ Salon créé : ${channel}\n${url}`, ephemeral: true });
-  }
-
-  // Boutons du message de numéro : reqcode:<id> / invalid:<id>
-  const [action, sessionId] = interaction.customId.split(":");
-  if (action === "reqcode" || action === "invalid") {
-    const session = SESSIONS.get(sessionId);
-    if (!session)
-      return interaction.reply({ content: "Session introuvable ou expirée.", ephemeral: true });
-
-    if (session.actionLocked)
-      return interaction.reply({ content: "Cette session a déjà été verrouillée.", ephemeral: true });
-
-    await interaction.deferUpdate();
-
-    if (action === "reqcode") {
-      session.status = "accept";
-      session.codeDigits = 4;
-    } else {
-      session.actionLocked = true;
-      session.status = "reject";
-    }
-
-    // On désactive les boutons du message
-    const oldEmb = interaction.message.embeds[0];
-    const newComponents = interaction.message.components.map(row => {
-      const comps = row.components.map(c => {
-        const json = c.toJSON();
-        json.disabled = true;
-        return json;
-      });
-      return { type: 1, components: comps };
-    });
-
-    await interaction.message.edit({ embeds: oldEmb ? [oldEmb] : [], components: newComponents }).catch(()=>{});
-    return;
   }
 });
 
