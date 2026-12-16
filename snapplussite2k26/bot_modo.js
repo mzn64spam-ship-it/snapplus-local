@@ -74,7 +74,7 @@ client.on("messageCreate", async (message) => {
   if (cmd === "free") {
     if (!isOwner) return message.reply(`${EMOJI_NO} Owner uniquement.`);
 
-    const emb = new EmbedBuilder()
+    const emb1 = new EmbedBuilder()
       .setColor(0xFFE600)
       .setDescription(
         "## <:RainyMM_Premiumpass:1582137841876602971> ・ VERSION PREMIUM :\n" +
@@ -85,7 +85,11 @@ client.on("messageCreate", async (message) => {
         "### <a:question_mark91:1582128112974434546> 〃 Fonctionnement\n" +
         "*Une fois le paiement effectué, clique sur Générer mon site. Un salon privé sera automatiquement créé pour accéder à ton site.*"
       )
-      .setImage(PREMIUM_IMAGE_1)
+      .setImage(PREMIUM_IMAGE_1);
+
+    const emb2 = new EmbedBuilder()
+      .setColor(0xFFE600)
+      .setImage(PREMIUM_IMAGE_2)
       .setFooter({ text: "Voici un exemple d’un site premium ci-dessus ⬆️" });
 
     const row = new ActionRowBuilder().addComponents(
@@ -95,10 +99,7 @@ client.on("messageCreate", async (message) => {
         .setStyle(ButtonStyle.Primary)
     );
 
-    await message.channel.send({ embeds: [emb], components: [row] });
-
-    const emb2 = new EmbedBuilder().setColor(0xFFE600).setImage(PREMIUM_IMAGE_2);
-    await message.channel.send({ embeds: [emb2] });
+    await message.channel.send({ embeds: [emb1, emb2], components: [row] });
     return;
   }
 
